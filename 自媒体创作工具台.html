@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="一站式自媒体创作工具台：账号定位、选材素材、创作打磨、多平台发布、数据复盘，五步走通创作全流程。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
 <title>自媒体创作工具台</title>
 <style>
 :root{
@@ -16,10 +18,13 @@
 body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;min-height:100vh}
 button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:14px}
 input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
-header{background:var(--grad);color:#fff;padding:26px 20px 66px;text-align:center}
+header{background:var(--grad);color:#fff;padding:26px 20px 66px;text-align:center;position:relative}
 header .logo{font-size:26px;font-weight:800;letter-spacing:1px}
 header .logo .ic{margin-right:8px}
 header .sub{margin-top:6px;font-size:13.5px;opacity:.92}
+.btn-export{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s;z-index:3}
+.btn-export:hover{background:rgba(255,255,255,.3)}
+@media (max-width:560px){.btn-export{top:12px;right:10px;padding:6px 10px;font-size:12px}}
 .stepper-wrap{max-width:1060px;margin:-38px auto 0;padding:0 16px;position:relative;z-index:5}
 .stepper{display:flex;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;gap:4px}
 .st-item{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;border-radius:12px;cursor:pointer;user-select:none;transition:.2s;min-width:0}
@@ -186,6 +191,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:0 16px 34px}
 </head>
 <body>
 <header>
+  <button class="btn-export" id="btn-export" title="把五个环节的成果汇总导出为 Markdown 文件">📤 导出成果</button>
   <div class="logo"><span class="ic">🎬</span>自媒体创作工具台</div>
   <div class="sub">账号定位 · 选材素材 · 创作打磨 · 多平台发布 · 数据复盘，一站式走通创作全流程</div>
 </header>
@@ -291,6 +297,13 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:0 16px 34px}
     <div class="list-toolbar">
       <button class="btn-mini" id="btn-addrec">＋ 添加一条内容数据</button>
     </div>
+    <div class="section-title">批量导入（粘贴平台后台导出的数据）</div>
+    <textarea class="ta" id="s5-import" style="min-height:88px" placeholder="每行一条，字段用逗号或 Tab 分隔：内容名称, 链接, 播放/阅读, 点赞, 评论, 转发, 收藏, 涨粉&#10;可直接整列粘贴 Excel / 平台后台导出的表格，自动识别并跳过表头"></textarea>
+    <div class="list-toolbar">
+      <button class="btn-mini" id="btn-import5">📥 导入数据</button>
+      <button class="btn-mini green" id="btn-fill-demo">↺ 恢复示例数据</button>
+      <span class="hint" style="align-self:center">导入会追加到下方数据列表，可再手动微调</span>
+    </div>
     <div class="section-title">用户评论与反馈（每行一条）</div>
     <textarea class="ta" id="s5-comments" placeholder="从平台后台复制评论粘贴到这里，每行一条，工具台会做情感分析并归纳反馈。"></textarea>
   </div>
@@ -305,7 +318,7 @@ footer{text-align:center;color:var(--ink3);font-size:12px;padding:0 16px 34px}
 </section>
 </main>
 
-<footer>自媒体创作工具台 · 所有分析与生成内容基于内置知识库与模板引擎在本地完成，数据仅保存在当前页面</footer>
+<footer>自媒体创作工具台 v2 · 分析与生成基于内置知识库与模板引擎在本地完成 · 进度自动保存在浏览器本地，刷新页面不丢失</footer>
 <div id="toast"></div>
 
 <script>
@@ -347,7 +360,7 @@ makeup:{name:'美妆护肤',kw:['美妆','化妆','护肤','彩妆','口红','�
  data:['美妆是商单密度最高的赛道之一，品牌投放预算常年居前','「平价替代」「学生党」是搜索高频词，精准转化率高','测评类内容收藏率显著高于纯教程类'],
  views:['美妆内容信任大于流量，真实实测比精美摆拍更涨粉','把「适合谁」说清楚，比说「有多好」更能促成收藏','成分科普是建立专业人设的最快路径'],
  hot:['黄黑皮显白口红测评','早八人 5 分钟通勤妆','学生党百元护肤全套','换季烂脸急救指南','伪素颜底妆教程','大牌平替真实对比']},
-knowledge:{name:'知识教育',kw:['知识','教育','学习','干货','科普','课程','考试','技能','读书','成长'],
+knowledge:{name:'知识教育',kw:['知识','教育','学习','干货','科普','课程','考试','技能','考证','成长'],
  crowd:{age:'20-40 岁为主力',sex:'男女均衡',city:'全线城市分布',id:'学生、职场人、终身学习者'},
  pains:['信息过载，找不到系统靠谱的学习路径','收藏了很多干货但从来不消化','想提升技能但坚持不下来','分不清哪些知识值得投入时间'],
  needs:['体系化的学习路线图','把复杂概念讲透的通俗科普','可直接套用的模板与工具','陪伴式打卡与监督机制'],
@@ -446,7 +459,87 @@ fashion:{name:'时尚穿搭',kw:['穿搭','时尚','服装','搭配','衣服','O
  topics:['身材搭配公式','一衣多穿','平价穿搭','场景穿搭','胶囊衣橱','风格诊断'],
  data:['穿搭内容换季期流量翻倍，3-4 月与 9-10 月是关键节点','「小个子」「微胖」「通勤」是高精准搜索修饰词','穿搭带货转化链路短，是电商属性最强的赛道之一'],
  views:['穿搭内容要给「公式」而不是「灵感」，才能被复制','真人实穿+身材数据透明，是信任的基础','把搭配讲成场景解决方案，转化率更高'],
- hot:['小个子显高穿搭公式','微胖梨形身材怎么穿','一件白衬衫的 7 种穿法','面试穿搭避雷指南','百元平价穿搭合集','胶囊衣橱 30 件清单']}
+ hot:['小个子显高穿搭公式','微胖梨形身材怎么穿','一件白衬衫的 7 种穿法','面试穿搭避雷指南','百元平价穿搭合集','胶囊衣橱 30 件清单']},
+ reading:{name:'读书学习',kw:['读书','书单','阅读','好书','文学','阅读方法','读书笔记','听书'],
+  crowd:{age:'18-40 岁为主力',sex:'女性占比约 60%',city:'一线与新一线城市',id:'学生、职场人、终身学习者'},
+  pains:['书太多不知道怎么选，买书如山倒读书如抽丝','读完就忘，吸收率低','没时间读书，阅读计划总中断','不知道如何把书里的知识用起来'],
+  needs:['按主题与阶段的书单推荐','高效阅读与笔记方法','碎片时间阅读方案','把书转化为行动的方法'],
+  money:['图书带货与出版社合作','阅读社群与共读营','知识付费课程','读书会与线下活动'],
+  diffs:['主打「每月精读一本」，把一本书拆成 4-5 条内容','做「书摘+应用场景」结构，教读者把书用起来','按人生阶段出书单（25 岁必读/职场转型书单）','「读不进的书」专题，帮读者与书和解'],
+  topics:['主题书单','阅读方法','读书笔记','碎片阅读','好书解读','书单避雷'],
+  data:['读书内容在开学季与年末书单季流量显著上涨','「书单」「必读」「解读」是图书类搜索高频词','读书账号粉丝粘性高，图书与课程转化路径清晰'],
+  views:['读书内容的价值在于帮用户「省选书时间+提高吸收率」','书单要给出「先读哪本、后读哪本」的顺序才有指导意义','解读要落到「这本书改变了我的什么」，避免复述情节'],
+  hot:['2026 年必读的 10 本书','读完就忘？三步建立阅读体系','通勤 30 分钟高效读书法','一本顶十本：改变思维的书','读书笔记怎么做才不白做','一年读 100 本的选书逻辑']},
+ finance:{name:'理财投资',kw:['理财','投资','基金','存钱','搞钱','副业','理财规划','财务自由'],
+  crowd:{age:'22-40 岁为主力',sex:'男女比例接近均衡',city:'一线与新一线城市',id:'上班族、年轻家庭、副业探索者'},
+  pains:['工资不高存不下钱，理财不知从何开始','跟风买基金股票，一买就亏','理财信息鱼龙混杂，分不清真假','想搞钱但怕踩坑，不敢尝试'],
+  needs:['从 0 开始的理财规划路径','风险可控的存钱与投资方法','理财避坑与防骗指南','真实的搞钱案例复盘'],
+  money:['理财课程与训练营','书籍与工具带货','付费社群与会员','保险与券商合作（需合规）'],
+  diffs:['主打「普通人第一笔理财」，从 500 元起步讲起','「记账-储蓄-投资」三阶段陪跑体系','只讲合规内容，强调风险教育建立信任','副业实测系列，用真实收益记录说话'],
+  topics:['新手理财入门','存钱方法','基金定投','理财避坑','副业探索','财务规划'],
+  data:['理财内容在发薪日前后与年初规划季流量走高','「新手」「怎么开始」「避坑」是理财搜索高频词','理财用户决策谨慎，内容信任度决定转化'],
+  views:['理财内容的底线是合规与风险教育，收益预期要诚实','把「省下的钱」可视化，比讲收益率更能促进行动','先教存钱再教投资，顺序错了会劝退新手'],
+  hot:['月薪 5000 怎么开始理财','新手买基金前必看的 5 个常识','强制储蓄的 3 个方法','理财最容易踩的坑','普通人副业搞钱实录','资产配置小白版']},
+ health:{name:'健康养生',kw:['养生','健康','睡眠','食疗','中医','亚健康','体检','作息'],
+  crowd:{age:'25-45 岁为主力',sex:'女性占比约 68%',city:'全线城市分布',id:'上班族、宝妈、关注健康的中青年'},
+  pains:['熬夜多、亚健康，不知道如何调理','养生信息互相矛盾，怕交智商税','没时间运动，久坐身体越来越差','体检报告看不懂，小问题越拖越慌'],
+  needs:['按体质与场景的日常调理方案','睡眠改善的实操方法','科学养生与智商税辨别','久坐族的微运动方案'],
+  money:['健康食品与器材带货','养生课程','品牌商单','付费健康咨询'],
+  diffs:['主打「办公室养生」，所有方案 10 分钟内可做','「体检报告解读」系列，帮用户看懂指标','绑定单一场景深耕，如睡眠改善专号','科学派养生：用循证视角破除伪养生'],
+  topics:['睡眠改善','食疗食谱','久坐缓解','体质调理','养生避坑','体检解读'],
+  data:['养生内容在换季与年末体检季流量上升','「怎么」「多久」「有用吗」是养生搜索高频句式','健康类内容的专业性与权威感决定信任与转化'],
+  views:['健康内容的红线是「不替代医疗」，涉及疾病必须引导就医','养生建议要具体到「今天就能做」才有行动力','破除伪养生比教新方法更能建立专业信任'],
+  hot:['长期熬夜怎么补救','失眠自救的 5 个方法','久坐族肩颈放松指南','体检报告这几个指标要留意','办公室 10 分钟养生操','食疗真的有用吗']},
+ photo:{name:'摄影',kw:['摄影','拍照','相机','修图','构图','人像','手机摄影','摄影教程'],
+  crowd:{age:'18-35 岁为主力',sex:'男性占比约 60%',city:'一线与新一线城市',id:'学生、摄影爱好者、内容创作者'},
+  pains:['相机买了不会用，参数看不懂','拍出来总是不好看，构图没思路','后期修图无从下手','器材选择纠结，怕买错'],
+  needs:['按场景的拍摄参数与构图模板','手机摄影快速上手方法','后期修图的分步教程','器材选购与使用指南'],
+  money:['相机配件带货','摄影课程','商拍约拍服务','品牌商单与图库供稿'],
+  diffs:['主打「手机摄影」降低门槛，人人都能学','「一个场景拍出 10 张」系列，教思路不教参数','后期前后对比教学，视觉冲击强','胶片与复古风小众细分，做差异化审美'],
+  topics:['手机摄影','构图技巧','人像拍摄','后期修图','器材选购','街拍思路'],
+  data:['摄影内容在节假日出行季与换机潮前后流量走高','「手机怎么拍」「参数」「修图」是摄影搜索高频词','前后期对比类内容完播与收藏双高'],
+  views:['摄影内容要「授人以渔」：讲判断思路，不讲死参数','后期前后对比是最强教学钩子','器材内容要说人话，把参数翻译成使用体验'],
+  hot:['手机拍出单反感的 5 个技巧','人像构图万能公式','新手相机怎么选不踩坑','废片拯救计划：后期调色','街拍怎么拍不尴尬','0 基础学摄影路线图']},
+ stationery:{name:'手账文具',kw:['手账','文具','手帐','手账本','文具控','贴纸','手账教程','书写'],
+  crowd:{age:'16-30 岁为主力',sex:'女性占比约 85%',city:'一线与新一线城市',id:'学生、手账爱好者、文具控'},
+  pains:['手账买了不会排版，闲置吃灰','文具种草太多钱包告急','不知道怎么开始坚持记录','手账素材找不全，做出来不好看'],
+  needs:['新手手账排版模板','平价文具真实测评','手账体系搭建方法','素材获取与自制技巧'],
+  money:['文具带货','手账课程','品牌商单','周边与素材包'],
+  diffs:['主打「极简手账」，一支笔一个本子也能做','「平价文具红黑榜」，帮学生党省钱','按功能细分：效率手账/日记手账/旅行手账','手账改造旧本子系列，环保又有记忆点'],
+  topics:['手账排版','文具测评','手账体系','素材制作','平价文具','效率手账'],
+  data:['手账内容在开学季与年末（年度手账季）流量激增','「平价」「新手」「排版」是手账搜索高频词','文具带货复购率高，粉丝粘性强'],
+  views:['手账内容的本质是「记录生活方式」，卖的是仪式感','新手教程要降低门槛：从一页一贴开始','平价测评比高端开箱更受欢迎，贴近真实消费'],
+  hot:['新手第一本手账怎么选','一支笔做极简手账','2026 年手账体系搭建','平价文具红黑榜','手账排版 10 个模板','旅行手账怎么做']},
+ auto:{name:'汽车',kw:['汽车','买车','用车','驾驶','新能源汽车','汽车测评','油价','驾照'],
+  crowd:{age:'20-45 岁为主力',sex:'男性占比约 72%',city:'全线城市分布',id:'准车主、新手司机、家庭购车用户'},
+  pains:['选车参数看不懂，4S 店话术防不胜防','买车预算怎么分配，养车成本心里没数','新手开车上路紧张，很多功能不会用','新能源和燃油车不知道该怎么选'],
+  needs:['按预算的选车清单与对比','真实的用车成本测算','新手用车与驾驶技巧','提车验车避坑指南'],
+  money:['汽车电商与配件带货','品牌商单与试驾合作','二手车与金融导流','汽车内容平台激励'],
+  diffs:['主打「预算选车」，10 万/15 万/20 万档位逐级讲','「养车成本账本」系列，算清楚每公里花多少钱','新手提车验车全流程，直接可照做','新能源车实测：续航、充电、保养真实数据'],
+  topics:['选车指南','用车成本','新手驾驶','提车验车','新能源实测','汽车保养'],
+  data:['汽车内容在车展季与年末购车旺季流量激增','「预算」「怎么选」「落地价」是汽车搜索高频词','汽车决策周期长，对比与收藏类内容需求大'],
+  views:['汽车内容要给「决策工具」：预算表、对比表、验车清单','用真实费用数据说话，比参数更有说服力','安全与改装类内容必须严谨，涉及法规要提示合规'],
+  hot:['10 万预算买什么车','新能源 vs 燃油车怎么选','新手提车验车清单','养一台车一年要花多少钱','第一次上高速注意事项','车内隐藏功能盘点']},
+ game:{name:'游戏电竞',kw:['游戏','电竞','手游','端游','游戏攻略','打游戏','游戏测评','赛事'],
+  crowd:{age:'15-30 岁为主力',sex:'男性占比约 75%',city:'全线城市分布',id:'学生、年轻上班族、电竞爱好者'},
+  pains:['新手上分难，操作和意识跟不上','游戏版本更新快，攻略总过期','不知道玩什么游戏适合自己','想靠游戏搞钱，怕被割韭菜'],
+  needs:['上手快的新手攻略与意识教学','版本更新后的最新打法','按偏好与设备的游戏推荐','游戏变现的真实路径与风险提示'],
+  money:['游戏内容激励与商单','游戏带货与周边','陪玩与代练导流（需合规）','赛事与直播合作'],
+  diffs:['专注单一游戏做深，做该游戏的第一攻略站','「新手视角」教学：从零讲解机制与思路','游戏内外结合：讲人生道理，扩大受众','实测测评类内容：好坏都说，建立口碑'],
+  topics:['新手攻略','版本解读','游戏测评','上分技巧','游戏推荐','电竞文化'],
+  data:['游戏内容在版本更新与赛事期间流量爆发','「攻略」「版本」「上分」是游戏搜索高频词','游戏用户年轻活跃，互动率与粉丝粘性高'],
+  views:['游戏攻略的价值在于「时效+颗粒度」，版本更新必须跟','新手教学要讲「为什么」，不能只教「按什么键」','变现内容要守住底线：不诱导未成年人消费'],
+  hot:['新手一周快速上手','新版本最强玩法解析','零基础也能懂的意识教学','哪些游戏适合上班族','游戏测评：值得买吗','排位连败的破解思路']},
+ law:{name:'法律维权',kw:['法律','维权','合同','劳动法','维权方法','打官司','劳动仲裁','法律知识'],
+  crowd:{age:'22-45 岁为主力',sex:'男女比例接近均衡',city:'一线与新一线城市',id:'职场人、创业者、租房人群'},
+  pains:['被欠薪、被裁员不知道怎么办','租房合同有坑，押金退不回','签合同总怕被坑，条款看不懂','维权流程复杂，不知道从哪一步开始'],
+  needs:['常见纠纷的处理流程清单','合同条款的通俗解读','劳动仲裁与诉讼的实操指引','维权证据的收集方法'],
+  money:['法律咨询导流','付费课程与专栏','书籍与模板带货','律师合作与机构商单'],
+  diffs:['聚焦「职场法律」细分：欠薪、裁员、竞业、社保','用真实案例改编讲解，避免空洞普法','「合同一句话避坑」系列，短平快降低门槛','给模板给流程，让用户知道第一步做什么'],
+  topics:['劳动维权','合同避坑','租房法律','证据收集','仲裁流程','法律常识'],
+  data:['法律内容在年末裁员季与毕业季流量走高','「怎么办」「怎么维权」「流程」是法律搜索高频句式','法律用户需求紧急且明确，咨询转化率高'],
+  views:['法律内容必须严谨：涉及个案必须提示「咨询专业人士」','给「可照做的流程清单」比讲法条更有价值','用案例代入讲法律，比干讲条文更容易传播'],
+  hot:['被公司辞退怎么拿赔偿','欠薪怎么追讨最有效','租房合同里的 5 个坑','劳动仲裁全流程','离职证明被卡怎么办','签合同必看的 3 个条款']}
 };
 var GENERIC={crowd:{age:'18-40 岁内容消费主力',sex:'男女比例接近均衡',city:'新一线与二线城市为主',id:'对该领域有兴趣的学习者与消费者'},
  pains:['入门门槛不清晰，找不到靠谱的学习路径','信息分散且质量参差，筛选成本高','缺少可复制的方法与模板','担心投入时间金钱后没有效果'],
@@ -460,15 +553,24 @@ var GENERIC={crowd:{age:'18-40 岁内容消费主力',sex:'男女比例接近均
 
 function matchTrack(q){
   q=String(q).trim();
+  if(!q)return null;
   var keys=Object.keys(TRACKS);
+  var best=null,bestScore=-1;
   for(var i=0;i<keys.length;i++){
     var t=TRACKS[keys[i]];
     var all=t.kw.concat([t.name]);
     for(var j=0;j<all.length;j++){
-      if(q.indexOf(all[j])>=0||all[j].indexOf(q)>=0){return t}
+      var kw=all[j];
+      if(q.indexOf(kw)>=0){
+        var s=kw.length*10+(kw===t.name?50:0)+Math.min(q.length,4);
+        if(s>bestScore){bestScore=s;best=t}
+      }else if(kw.indexOf(q)>=0&&q.length>=2){
+        var s2=q.length*10+(kw===t.name?50:0);
+        if(s2>bestScore){bestScore=s2;best=t}
+      }
     }
   }
-  return null;
+  return best;
 }
 function getTrackInfo(q){
   var t=matchTrack(q);
@@ -478,12 +580,53 @@ function getTrackInfo(q){
 }
 
 /* ================= 全局状态 ================= */
-var state={track:null,trackName:'',seed:1,s1:null,s2:null,sel:{topics:[],titles:[],views:[]},s3:null,platforms:[],s5:null};
+var state={track:null,trackName:'',seed:1,s1:null,s2:null,sel:{topics:[],titles:[],views:[]},s3:null,platforms:[],s5:null,scheduleSeed:1};
 var cur=1,unlocked=1;
+
+/* ================= 进度自动保存（localStorage） ================= */
+var STORE_KEY='mcs-studio-v2';
+function persist(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({
+      v:2,track:state.track,trackName:state.trackName,seed:state.seed,
+      sel:state.sel,platforms:state.platforms,recs:recs,
+      comments:$('#s5-comments').value,userText:$('#s3-usertext').value,
+      trackInput:$('#track-input').value,unlocked:unlocked,s2done:!!state.s2,
+      scheduleSeed:state.scheduleSeed
+    }));
+  }catch(e){}
+}
+function clearSaved(){try{localStorage.removeItem(STORE_KEY)}catch(e){}}
+function restore(){
+  var raw=null;
+  try{raw=localStorage.getItem(STORE_KEY)}catch(e){}
+  if(!raw)return false;
+  try{
+    var d=JSON.parse(raw);
+    if(!d||d.v!==2)return false;
+    if(d.track){state.track=d.track;state.trackName=d.trackName||d.track.name||''}
+    if(d.seed)state.seed=d.seed;
+    if(d.sel)state.sel=d.sel;
+    if(d.platforms&&d.platforms.length)state.platforms=d.platforms;
+    if(d.recs&&d.recs.length)recs=d.recs;
+    if(typeof d.comments==='string')$('#s5-comments').value=d.comments;
+    if(typeof d.userText==='string')$('#s3-usertext').value=d.userText;
+    if(typeof d.trackInput==='string')$('#track-input').value=d.trackInput;
+    if(typeof d.unlocked==='number'&&d.unlocked>=1&&d.unlocked<=5)unlocked=d.unlocked;
+    if(d.scheduleSeed)state.scheduleSeed=d.scheduleSeed;
+    if(d.s2done&&state.track){
+      state.s2=buildS2(state.seed*13+7);
+      state.sel.topics=state.sel.topics.filter(function(i){return state.s2.topics[i]});
+      state.sel.titles=state.sel.titles.filter(function(i){return state.s2.titles[i]});
+      state.sel.views=state.sel.views.filter(function(i){return state.s2.views[i]});
+    }
+    return !!d.track;
+  }catch(e){return false}
+}
 
 /* ================= 第一步：账号定位 ================= */
 function renderQuickTracks(){
-  var list=['美食','职场成长','健身塑形','宠物','知识教育','母婴育儿','旅行户外','家居生活','情感心理','科技数码'];
+  var list=['美食','职场成长','健身塑形','宠物','知识教育','母婴育儿','旅行户外','家居生活','情感心理','科技数码','读书学习','理财投资','健康养生','摄影','汽车'];
   var box=$('#quick-tracks');box.innerHTML='';
   list.forEach(function(n){
     var b=document.createElement('span');b.className='qc';b.textContent=n;
@@ -497,9 +640,10 @@ function doSearch(){
   var info=getTrackInfo(q);
   state.track=info;state.trackName=info.name;state.seed=hashStr(q)+1;
   state.s1=buildS1(info,state.seed);
-  state.s2=null;state.sel={topics:[],titles:[],views:[]};state.s3=null;
+  state.s2=null;state.sel={topics:[],titles:[],views:[]};state.s3=null;state.scheduleSeed=1;
   renderS1();
   unlocked=Math.max(unlocked,2);renderStepper();
+  persist();
 }
 function buildS1(info,seed){
   var rng=mulberry32(seed);var d=info.d;
@@ -529,7 +673,7 @@ function pick2(arr,rng){return arr[Math.floor(rng()*arr.length)]}
 function renderS1(){
   var s=state.s1,t=state.trackName;
   var html='';
-  html+='<div class="card"><h3>⚡ '+esc(t)+' · 赛道优势分析 <span class="tag">五维评估</span></h3>';
+  html+='<div class="card"><h3>⚡ '+esc(t)+' · 赛道优势分析 <span class="tag">五维评估</span> <span style="flex:1"></span><button class="btn-mini" id="cp-s1">复制定位分析</button></h3>';
   s.dims.forEach(function(d){
     html+='<div class="score-row"><span class="lb">'+d.k+'</span><div class="bar"><i data-w="'+d.v+'"></i></div><span class="sv">'+d.v+'</span></div>';
   });
@@ -558,6 +702,7 @@ function renderS1(){
   })});
   $$('#bio-box .cp').forEach(function(b){b.onclick=function(){copyText(b.getAttribute('data-t'),'已复制该条简介')}});
   $('#btn-rebio').onclick=regenBio;
+  $('#cp-s1').onclick=function(){copyText(s1Md(),'已复制定位分析')};
   $$('[data-copy="persona"]').forEach(function(b){b.onclick=function(){copyText(state.s1.persona,'已复制人设文案')}});
 }
 function bioHtml(bios){
@@ -705,12 +850,13 @@ function bindS2(){
       if(!cb.checked&&idx>=0)arr.splice(idx,1);
       cb.closest('.sel-item').classList.toggle('on',cb.checked);
       updateS2Summary();
+      persist();
     };
   });
-  $('#sel-all-topic').onclick=function(){state.sel.topics=state.s2.topics.map(function(_,i){return i});renderS2();toast('已全选 30 条选题')};
-  $('#sel-none-topic').onclick=function(){state.sel.topics=[];renderS2()};
-  $('#sel-all-title').onclick=function(){state.sel.titles=state.s2.titles.map(function(_,i){return i});renderS2();toast('已全选 20 条标题')};
-  $('#sel-none-title').onclick=function(){state.sel.titles=[];renderS2()};
+  $('#sel-all-topic').onclick=function(){state.sel.topics=state.s2.topics.map(function(_,i){return i});renderS2();persist();toast('已全选 30 条选题')};
+  $('#sel-none-topic').onclick=function(){state.sel.topics=[];renderS2();persist()};
+  $('#sel-all-title').onclick=function(){state.sel.titles=state.s2.titles.map(function(_,i){return i});renderS2();persist();toast('已全选 20 条标题')};
+  $('#sel-none-title').onclick=function(){state.sel.titles=[];renderS2();persist()};
 }
 function updateS2Summary(){
   $('#cnt-topic').textContent=state.sel.topics.length;
@@ -722,7 +868,7 @@ function regenS2(){
   state.seed=state.seed+Math.floor(Math.random()*100000)+17;
   state.s2=buildS2(state.seed*13+7);
   state.sel={topics:[],titles:[],views:[]};
-  renderS2();toast('已重新生成选题与素材');
+  renderS2();persist();toast('已重新生成选题与素材');
 }
 
 /* ================= 第三步：内容创作与打磨 ================= */
@@ -831,6 +977,12 @@ function buildStoryboard(title,topic,views){
     {n:8,dur:'63-68s',jingbie:'竖屏 9:16',shot:'结尾字卡',screen:'关注引导+下期预告',voice:'关注我，下期讲更多干货',sfx:'品牌结束音'}
   ];
 }
+function statsText(txt){
+  var n=String(txt||'').replace(/\s+/g,'').length;
+  var sec=Math.max(1,Math.round(n/4));
+  var mm=Math.floor(sec/60),ss=sec%60;
+  return '约 '+n+' 字 · 口播预估 '+mm+' 分 '+ss+' 秒（按 240 字/分钟估算）';
+}
 function renderS3Result(){
   var title=chosenTitle(),topic=chosenTopic(),views=chosenViews();
   var userText=$('#s3-usertext').value;
@@ -845,6 +997,7 @@ function renderS3Result(){
   h+='</tbody></table></div></div>';
   h+='<div class="card"><h3>📄 文案稿件 <span class="tag">'+(draft.mode==='rewrite'?'基于你的文案重构':'自动生成')+'</span> <button class="btn-mini" style="margin-left:auto" id="cp-draft">复制稿件</button></h3>';
   h+='<div class="output-box" id="draft-box">'+draft.paras.map(function(p){return esc(p)}).join('<br><br>')+'</div>';
+  h+='<div class="hint" id="s3-stats" style="margin-top:8px"></div>';
   h+='<div class="list-toolbar" style="margin-top:12px"><button class="btn-ghost" id="btn-polish">✨ 一键润色优化</button><span class="hint" style="align-self:center">优化逻辑结构、拆分长句、口语化表达</span></div>';
   h+='<div id="polish-zone"></div></div>';
   h+='<div class="card"><h3>🎨 衍生输出：配图提示词 / 脚本分镜</h3>';
@@ -852,12 +1005,14 @@ function renderS3Result(){
   h+='<div style="text-align:center"><button class="btn-ghost" id="btn-extra">生成所选衍生输出</button></div>';
   h+='<div id="extra-zone"></div></div>';
   $('#s3-result').innerHTML=h;
+  $('#s3-stats').textContent=statsText(draft.paras.join('\n\n'));
   $('#cp-script').onclick=function(){copyText(script.map(function(r){return '镜头'+r.n+'｜'+r.scene+'（'+r.dur+'）\n画面：'+r.shot+'\n台词：'+r.line+'\n提示：'+r.tip}).join('\n\n'),'已复制完整脚本')};
   $('#cp-draft').onclick=function(){copyText(currentDraftText(),'已复制文案稿件')};
   $('#btn-polish').onclick=function(){
     var src=currentDraftText();
     var res=polishText(src);
     state.s3.polished=res.text;
+    $('#s3-stats').textContent=statsText(res.text);
     $('#polish-zone').innerHTML='<div class="section-title">润色后版本</div><div class="output-box" style="border-color:#C7F0DE;background:#F7FDF9">'+esc(res.text).replace(/\n+/g,'<br><br>')+'</div><div class="polish-note"><b>本次优化点：</b><br>· '+res.notes.map(esc).join('<br>· ')+'</div><div class="copy-all-row"><button class="btn-mini green" id="cp-polish">复制润色版</button></div>';
     $('#cp-polish').onclick=function(){copyText(state.s3.polished,'已复制润色版')};
     toast('润色完成');
@@ -890,6 +1045,7 @@ function renderS3Result(){
     }
     toast('已生成'+(type==='img'?'配图提示词':'脚本分镜'));
   };
+  persist();
 }
 function currentDraftText(){
   if(state.s3.polished)return state.s3.polished;
@@ -920,6 +1076,7 @@ function renderPlatGrid(){
       if(i>=0)state.platforms.splice(i,1);else state.platforms.push(id);
       el.classList.toggle('on');
       renderS4Result();
+      persist();
     };
   });
 }
@@ -962,15 +1119,17 @@ function renderS4Result(){
     h+='</div>';
   });
   h+='</div>';
-  h+=buildSchedule(sel);
+  var sch=buildSchedule(sel,state.scheduleSeed);
+  h+=sch.h;
   zone.innerHTML=h;
   $('#cp-s4').onclick=function(){
     var txt=sel.map(function(p){return '【'+p.name+'】\n标题：'+adaptTitleFor(p)+'\n话题：'+topicsFor(p).join(' ')+'\n发布时间：'+p.times.join(' / ')+'\n要点：'+p.tips}).join('\n\n');
     copyText(txt,'已复制全部平台方案');
   };
-  $('#cp-schedule').onclick=function(){copyText(scheduleText(sel),'已复制发布排期')};
+  $('#btn-reroll-schedule').onclick=function(){state.scheduleSeed++;persist();renderS4Result();toast('已重新生成一版排期')};
+  $('#cp-schedule').onclick=function(){copyText(scheduleText(sel,sch.rows),'已复制发布排期')};
 }
-function buildSchedule(sel){
+function buildSchedule(sel,seed){
   var days=['周一','周二','周三','周四','周五','周六','周日'];
   var s2=state.s2;
   var topicPool=[];
@@ -982,24 +1141,29 @@ function buildSchedule(sel){
   sel.forEach(function(p){
     var times=slots[p.id]||['19:00'];
     var cnt=Math.min(3,Math.max(2,times.length));
-    var startDay=Math.floor(Math.random()*3);
+    var rng=mulberry32((seed||1)+state.platforms.length*31);
+    var startDay=Math.floor(rng()*3);
     for(var k=0;k<cnt;k++){
       rows.push({day:(startDay+k*2)%7,dayName:days[(startDay+k*2)%7],time:times[k%times.length],plat:p,topic:topicPool[ti%topicPool.length]});
       ti++;
     }
   });
   rows.sort(function(a,b){return a.day-b.day||a.time.localeCompare(b.time)});
-  var h='<div class="card"><h3>🗓️ 发布排期建议 <span class="tag">未来一周</span> <button class="btn-mini" style="margin-left:auto" id="cp-schedule">复制排期</button></h3>';
+  var h='<div class="card"><h3>🗓️ 发布排期建议 <span class="tag">未来一周</span> <span style="flex:1"></span><button class="btn-mini" id="btn-reroll-schedule">🔄 换一版排期</button><button class="btn-mini" id="cp-schedule">复制排期</button></h3>';
   h+='<div class="desc">按各平台黄金时段与内容节奏排布；同一内容跨平台分发时，建议间隔 4 小时以上并微调标题，避免被判重复：</div>';
   h+='<div class="tbl-wrap"><table class="tb"><thead><tr><th>星期</th><th>时间</th><th>平台</th><th>建议主题</th><th>形式建议</th></tr></thead><tbody>';
   rows.forEach(function(r){
     h+='<tr><td style="font-weight:700">'+r.dayName+'</td><td>'+r.time+'</td><td style="white-space:nowrap">'+r.plat.icon+' '+r.plat.name+'</td><td>'+esc(r.topic)+'</td><td class="hint">'+r.plat.type+'，'+r.plat.tips.split('，')[0]+'</td></tr>';
   });
   h+='</tbody></table></div></div>';
-  return h;
+  return {h:h,rows:rows};
 }
-function scheduleText(sel){
-  return '发布排期建议（'+sel.map(function(p){return p.name}).join('、')+'）：请参照工具台内排期表执行，核心原则：固定 2-3 个时段稳定更新，晚间黄金档放主力内容，周末安排互动型内容。';
+function scheduleText(sel,rows){
+  var L=['发布排期建议（'+sel.map(function(p){return p.name}).join('、')+'）',''];
+  (rows||[]).forEach(function(r){L.push(r.dayName+' '+r.time+'｜'+r.plat.name+'：《'+r.topic+'》')});
+  L.push('');
+  L.push('核心原则：固定 2-3 个时段稳定更新，晚间黄金档放主力内容，周末安排互动型内容；同一内容跨平台分发间隔 4 小时以上并微调标题，避免被判重复。');
+  return L.join('\n');
 }
 
 /* ================= 第五步：数据复盘与优化 ================= */
@@ -1029,12 +1193,13 @@ function renderRecs(){
     inp.oninput=function(){
       var i=Number(inp.getAttribute('data-i')),f=inp.getAttribute('data-f');
       recs[i][f]=(f==='name'||f==='link')?inp.value:Number(inp.value)||0;
+      persist();
     };
   });
   $$('#rec-rows .rm').forEach(function(b){
     b.onclick=function(){
       if(recs.length<=1){toast('至少保留一条数据');return}
-      recs.splice(Number(b.getAttribute('data-i')),1);renderRecs();
+      recs.splice(Number(b.getAttribute('data-i')),1);renderRecs();persist();
     };
   });
 }
@@ -1198,6 +1363,7 @@ function buildReport(){
     '评论区运营：发布后 1 小时内回复前 20 条评论，主动抛出话题，拉高评论权重。',
     '系列化深耕：把「'+(best?best.r.name:'表现最好的内容')+'」所在方向做成固定栏目，每周至少 1 更，沉淀粉丝预期。'
   ];
+  state.s5={tot:tot,interRate:interRate,likeRate:likeRate,cmRate:cmRate,shareRate:shareRate,favRate:favRate,fansRate:fansRate,best:best,issues:issues,goods:goods,sugg:sugg,senti:senti};
   var h='';
   h+='<div class="card"><h3>📈 数据分析报告</h3>';
   h+='<div class="metric-grid">';
@@ -1260,8 +1426,126 @@ function buildReport(){
     copyText(txt,'已复制完整报告');
   };
   toast('复盘报告已生成');
+  persist();
 }
 function metric(k,v,s){return '<div class="metric"><div class="mk">'+k+'</div><div class="mv">'+v+'</div><div class="ms">'+s+'</div></div>'}
+
+/* ================= 成果导出（Markdown） ================= */
+function s1Md(){
+  if(!state.s1)return '';
+  var s=state.s1,L=[];
+  L.push('### 赛道优势分析（五维评估）');
+  s.dims.forEach(function(d){L.push('- '+d.k+'：'+d.v+'/100')});
+  L.push('');
+  L.push('**综合研判：**'+s.summary);
+  L.push('');
+  L.push('**用户画像：**'+s.crowd.age+'｜'+s.crowd.sex+'｜'+s.crowd.city+'｜'+s.crowd.id);
+  L.push('');
+  L.push('**核心痛点：**');
+  s.pains.forEach(function(p,i){L.push((i+1)+'. '+p)});
+  L.push('');
+  L.push('**辅助定位与差异化建议：**');
+  s.diffs.forEach(function(d,i){L.push((i+1)+'. '+d)});
+  L.push('');
+  L.push('**账号简介（三种风格可选）：**');
+  s.bios.forEach(function(b){L.push('- '+b.style+'：'+b.txt.replace(/\n/g,'；'))});
+  L.push('');
+  L.push('**人设文案：**');
+  L.push(s.persona);
+  return L.join('\n');
+}
+function s2Md(){
+  if(!state.s2)return '';
+  var s=state.s2,L=[];
+  L.push('**热门选题：**'+s.hot.join('、'));
+  L.push('');
+  L.push('**长尾关键词：**'+s.kws.join('、'));
+  var tSel=state.sel.topics.map(function(i){return s.topics[i]&&s.topics[i].txt}).filter(Boolean);
+  var tiSel=state.sel.titles.map(function(i){return s.titles[i]&&s.titles[i].txt}).filter(Boolean);
+  var vSel=state.sel.views.map(function(i){return s.views[i]}).filter(Boolean);
+  L.push('');
+  L.push('**已选选题（'+tSel.length+' 条）：**');
+  (tSel.length?tSel:['（未勾选，可在工具台第 2 步勾选）']).forEach(function(x){L.push('- '+x)});
+  L.push('');
+  L.push('**已选标题（'+tiSel.length+' 条）：**');
+  (tiSel.length?tiSel:['（未勾选）']).forEach(function(x){L.push('- '+x)});
+  L.push('');
+  L.push('**已选核心观点（'+vSel.length+' 条）：**');
+  (vSel.length?vSel:['（未勾选）']).forEach(function(x){L.push('- '+x)});
+  L.push('');
+  L.push('**素材搜集与整理：**');
+  s.mats.forEach(function(m){L.push('- 【'+({data:'数据',case:'案例',view:'观点',tool:'工具'})[m.type]+'】'+m.title+'：'+m.desc)});
+  return L.join('\n');
+}
+function s3Md(){
+  if(!state.s3)return '';
+  var s=state.s3,L=[];
+  L.push('**内容标题：**'+s.title);
+  L.push('');
+  L.push('**文字脚本（按镜头）：**');
+  s.script.forEach(function(r){L.push(r.n+'. 【'+r.scene+'｜'+r.dur+'】画面：'+r.shot+'｜台词：'+r.line+'｜提示：'+r.tip)});
+  L.push('');
+  L.push('**文案稿件：**');
+  L.push(currentDraftText());
+  if(s.extra){
+    L.push('');
+    L.push('**衍生输出（'+(s.extraType==='img'?'配图提示词':'脚本分镜')+'）：**');
+    if(s.extraType==='img')s.extra.forEach(function(p){L.push('- 【'+p.role+'】'+p.p)});
+    else s.extra.forEach(function(r){L.push('- 镜头'+r.n+'（'+r.dur+'，'+r.shot+'）：'+r.screen+'｜台词：'+r.voice+'｜音效：'+r.sfx)});
+  }
+  return L.join('\n');
+}
+function s4Md(){
+  if(!state.platforms.length)return '';
+  var sel=PLATFORMS.filter(function(p){return state.platforms.indexOf(p.id)>=0});
+  var L=['**发布平台：**'+sel.map(function(p){return p.name}).join('、')];
+  sel.forEach(function(p){
+    L.push('');
+    L.push('**'+p.name+'**');
+    L.push('- 定制标题：'+adaptTitleFor(p));
+    L.push('- 推荐话题：'+topicsFor(p).join(' '));
+    L.push('- 发布时间：'+p.times.join(' / ')+'（'+p.peak+'）');
+    L.push('- 运营要点：'+p.tips);
+  });
+  return L.join('\n');
+}
+function s5Md(){
+  if(!state.s5)return '';
+  var s=state.s5,L=[];
+  L.push('**总播放/阅读：**'+fmt(s.tot.v)+'（'+recs.length+' 条内容累计）');
+  L.push('- 互动率 '+(s.interRate*100).toFixed(1)+'% ｜ 点赞率 '+(s.likeRate*100).toFixed(1)+'% ｜ 评论率 '+(s.cmRate*100).toFixed(2)+'% ｜ 转发率 '+(s.shareRate*100).toFixed(2)+'% ｜ 收藏率 '+(s.favRate*100).toFixed(1)+'% ｜ 涨粉转化 '+(s.fansRate*100).toFixed(2)+'%');
+  if(s.best)L.push('- 最佳内容：《'+s.best.r.name+'》，互动率 '+(s.best.rate*100).toFixed(1)+'%');
+  L.push('');
+  L.push('**评论反馈：**正面 '+s.senti.pos.length+' 条 / 中性 '+s.senti.mid.length+' 条 / 负面 '+s.senti.neg.length+' 条');
+  L.push('');
+  L.push('**问题诊断与亮点：**');
+  s.issues.concat(s.goods).forEach(function(x){L.push('- '+x.t)});
+  L.push('');
+  L.push('**内容优化建议：**');
+  s.sugg.forEach(function(x,i){L.push((i+1)+'. '+x)});
+  return L.join('\n');
+}
+function buildExportMd(){
+  var L=['# 自媒体创作成果包','> 赛道：'+state.trackName+'　·　生成时间：'+new Date().toLocaleString('zh-CN')+'　·　由「自媒体创作工具台」生成',''];
+  if(state.s1){L.push('## 一、账号定位');L.push(s1Md());L.push('')}
+  if(state.s2){L.push('## 二、选材与素材收集');L.push(s2Md());L.push('')}
+  if(state.s3){L.push('## 三、内容创作与打磨');L.push(s3Md());L.push('')}
+  if(state.platforms.length){L.push('## 四、多平台发布方案');L.push(s4Md());L.push('')}
+  if(state.s5){L.push('## 五、数据复盘与优化');L.push(s5Md())}
+  return L.join('\n');
+}
+function downloadText(name,text){
+  var blob=new Blob([text],{type:'text/markdown;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);if(a.parentNode)a.parentNode.removeChild(a)},400);
+}
+function exportAll(){
+  if(!state.track){toast('请先完成账号定位再导出');return}
+  downloadText('自媒体创作成果-'+state.trackName+'.md',buildExportMd());
+  toast('已导出 Markdown 成果包');
+}
 
 /* ================= 步骤导航 ================= */
 function renderStepper(){
@@ -1296,10 +1580,40 @@ function next(){
   goto(cur+1);
 }
 
+function importRecs(){
+  var txt=$('#s5-import').value.trim();
+  if(!txt){toast('请先在上方粘贴数据');return}
+  function toNum(x){
+    var s=String(x).trim();
+    var m=s.match(/^(\d+(?:\.\d+)?)(万|w|W|k)?$/);
+    if(!m)return null;
+    var n=parseFloat(m[1]);
+    if(m[2]==='万'||m[2]==='w'||m[2]==='W')n*=10000;
+    if(m[2]==='k')n*=1000;
+    return n;
+  }
+  var lines=txt.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+  var added=0,skip=0;
+  lines.forEach(function(line){
+    var cells=line.split(/\t|,|，/).map(function(x){return x.trim()}).filter(function(x){return x!==''});
+    if(!cells.length)return;
+    var numCells=cells.slice(2,8);
+    var allNum=numCells.every(function(x){return toNum(x)!==null});
+    if(!allNum){skip++;return}
+    var nums=numCells.map(function(x){return toNum(x)||0}).concat([0,0,0,0,0,0]).slice(0,6);
+    recs.push({name:cells[0]||'未命名内容',link:cells[1]||'',v:nums[0],like:nums[1],cm:nums[2],share:nums[3],fav:nums[4],fans:nums[5]});
+    added++;
+  });
+  if(added){renderRecs();persist();toast('已导入 '+added+' 条'+(skip?'，自动跳过表头/无效行 '+skip+' 行':''))}
+  else toast('未识别到有效数据，请检查格式');
+}
+
 /* ================= 事件绑定与初始化 ================= */
 function init(){
   renderQuickTracks();
+  var restored=restore();
   renderStepper();
+  $('#btn-export').onclick=exportAll;
   $('#btn-search').onclick=doSearch;
   $('#track-input').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch()});
   $('#next-1').onclick=next;
@@ -1318,30 +1632,50 @@ function init(){
   };
   $('#s3-usertext').addEventListener('input',function(){
     $('#s3-wordcount').textContent=this.value.length+' 字';
+    persist();
   });
   $('#s3-file').onchange=function(){
     var f=this.files[0];if(!f)return;
     if(!/\.(txt|md)$/i.test(f.name)){toast('仅支持 .txt / .md 文件');return}
     var rd=new FileReader();
-    rd.onload=function(){$('#s3-usertext').value=String(rd.result);$('#s3-wordcount').textContent=$('#s3-usertext').value.length+' 字';$('#s3-fileinfo').textContent='已导入：'+f.name};
+    rd.onload=function(){$('#s3-usertext').value=String(rd.result);$('#s3-wordcount').textContent=$('#s3-usertext').value.length+' 字';$('#s3-fileinfo').textContent='已导入：'+f.name;persist()};
     rd.readAsText(f,'utf-8');
   };
   renderPlatGrid();
-  recs=DEFAULT_RECS.map(function(r){return Object.assign({},r)});
+  if(!restored){
+    recs=DEFAULT_RECS.map(function(r){return Object.assign({},r)});
+    $('#s5-comments').value=DEFAULT_COMMENTS;
+  }
   renderRecs();
-  $('#s5-comments').value=DEFAULT_COMMENTS;
+  $('#s5-comments').addEventListener('input',persist);
   $('#btn-addrec').onclick=function(){
     recs.push({name:'',link:'',v:0,like:0,cm:0,share:0,fav:0,fans:0});
-    renderRecs();toast('已添加一条，请填写数据');
+    renderRecs();persist();toast('已添加一条，请填写数据');
+  };
+  $('#btn-import5').onclick=importRecs;
+  $('#btn-fill-demo').onclick=function(){
+    recs=DEFAULT_RECS.map(function(r){return Object.assign({},r)});
+    renderRecs();persist();toast('已恢复示例数据');
   };
   $('#btn-generate5').onclick=buildReport;
   $('#btn-restart').onclick=function(){
+    clearSaved();
     state.sel={topics:[],titles:[],views:[]};state.s2=null;state.s3=null;state.s5=null;
+    state.scheduleSeed=1;state.platforms=[];renderPlatGrid();renderS4Result();
     unlocked=2;goto(2);toast('已开启新一轮，赛道信息保留');
   };
+  if(restored&&state.track){
+    state.s1=buildS1(state.track,state.seed);
+    renderS1();
+    if(state.s2)renderS2();
+    if(state.platforms.length)renderS4Result();
+    $('#s3-wordcount').textContent=$('#s3-usertext').value.length+' 字';
+    toast('已恢复上次的进度');
+  }
   $$('.st-item').forEach(function(el){
     el.onclick=function(){goto(Number(el.getAttribute('data-step')))};
   });
+  window.addEventListener('beforeunload',persist);
 }
 init();
 </script>
