@@ -1,0 +1,3 @@
+# 工作流元数据与本地版本归档，不纳入仓库
+.apps-builder/
+history/

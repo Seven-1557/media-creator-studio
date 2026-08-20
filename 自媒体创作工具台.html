@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自媒体创作工具台</title>
+<style>
+:root{
+  --pri:#6366F1; --pri-d:#4F46E5; --pri2:#8B5CF6; --acc:#F59E0B;
+  --bg:#F4F5FB; --card:#FFFFFF; --ink:#1E2233; --ink2:#5A607A; --ink3:#9AA0B8;
+  --line:#E8EAF4; --ok:#10B981; --warn:#F59E0B; --bad:#EF4444;
+  --grad:linear-gradient(135deg,#6366F1 0%,#8B5CF6 55%,#A855F7 100%);
+  --radius:16px; --shadow:0 4px 20px rgba(50,50,120,.07);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:14px}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
+header{background:var(--grad);color:#fff;padding:26px 20px 66px;text-align:center}
+header .logo{font-size:26px;font-weight:800;letter-spacing:1px}
+header .logo .ic{margin-right:8px}
+header .sub{margin-top:6px;font-size:13.5px;opacity:.92}
+.stepper-wrap{max-width:1060px;margin:-38px auto 0;padding:0 16px;position:relative;z-index:5}
+.stepper{display:flex;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px;gap:4px}
+.st-item{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 6px;border-radius:12px;cursor:pointer;user-select:none;transition:.2s;min-width:0}
+.st-item .num{width:26px;height:26px;flex:none;border-radius:50%;background:#EDEEF7;color:var(--ink2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;transition:.2s}
+.st-item .nm{font-size:13px;color:var(--ink2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-item.active{background:#EEF0FF}
+.st-item.active .num{background:var(--grad);color:#fff}
+.st-item.active .nm{color:var(--pri-d)}
+.st-item.done .num{background:var(--ok);color:#fff}
+.st-item.locked{opacity:.5;cursor:not-allowed}
+main{max-width:1060px;margin:0 auto;padding:22px 16px 60px}
+.step{display:none}
+.step.active{display:block;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.card h3{font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.card h3 .tag{font-size:11px;background:#EEF0FF;color:var(--pri-d);padding:2px 8px;border-radius:8px;font-weight:600}
+.card .desc{font-size:13px;color:var(--ink2);margin-bottom:12px}
+.hint{font-size:12.5px;color:var(--ink3)}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap}
+.searchbar input{flex:1;min-width:220px;padding:13px 16px;border:2px solid var(--line);border-radius:12px;outline:none;transition:.2s;background:#fff}
+.searchbar input:focus{border-color:var(--pri)}
+.btn-pri{background:var(--grad);color:#fff;padding:13px 26px;font-size:15px;font-weight:700;border-radius:12px;transition:.2s;box-shadow:0 4px 14px rgba(99,102,241,.35)}
+.btn-pri:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(99,102,241,.45)}
+.btn-pri:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink2);padding:9px 18px;font-weight:600;transition:.2s}
+.btn-ghost:hover{border-color:var(--pri);color:var(--pri-d)}
+.btn-mini{background:#EEF0FF;color:var(--pri-d);padding:5px 12px;font-size:12.5px;font-weight:600;border-radius:8px;transition:.2s}
+.btn-mini:hover{background:#E0E3FF}
+.btn-mini.green{background:#E8F8F1;color:#0B9E74}
+.quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.quick-chips .qc{font-size:12.5px;color:var(--ink2);background:#F3F4FA;border:1px solid var(--line);padding:5px 12px;border-radius:20px;cursor:pointer;transition:.2s}
+.quick-chips .qc:hover{border-color:var(--pri);color:var(--pri-d);background:#EEF0FF}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.score-row .lb{width:86px;font-size:13px;color:var(--ink2);flex:none}
+.score-row .bar{flex:1;height:10px;background:#EEF0F7;border-radius:6px;overflow:hidden}
+.score-row .bar i{display:block;height:100%;border-radius:6px;background:var(--grad);width:0;transition:width .8s ease}
+.score-row .sv{width:34px;font-size:13px;font-weight:700;color:var(--pri-d);text-align:right;flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.attr{background:#F7F8FD;border-radius:12px;padding:12px 14px}
+.attr .k{font-size:12px;color:var(--ink3)}
+.attr .v{font-size:14px;font-weight:700;margin-top:2px}
+.pain-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.pain-item:last-child{border-bottom:none}
+.pain-item .dot{flex:none;width:22px;height:22px;border-radius:50%;background:#EEF0FF;color:var(--pri-d);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
+.diff-item{background:linear-gradient(90deg,#F5F3FF,#fff);border:1px solid #E9E4FF;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.diff-item b{color:var(--pri-d)}
+.style-block{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;position:relative}
+.style-block .st-name{font-size:12.5px;font-weight:700;color:var(--pri-d);background:#EEF0FF;display:inline-block;padding:2px 10px;border-radius:8px;margin-bottom:8px}
+.style-block .txt{font-size:14.5px;line-height:1.8}
+.style-block .cp{position:absolute;top:12px;right:12px}
+.persona-box{background:#1E2233;color:#EDEFFB;border-radius:14px;padding:18px;font-size:14.5px;line-height:2;white-space:pre-wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#F3F4FA;border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--ink)}
+.chip.hot{background:#FFF4E3;border-color:#FFE1B8;color:#B45309}
+.chip.kw{background:#EFFCF6;border-color:#C9F0DF;color:#047857}
+.sel-list{max-height:420px;overflow:auto;padding-right:4px}
+.sel-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;transition:.15s;font-size:14px}
+.sel-item:hover{border-color:#C7CBF5}
+.sel-item.on{border-color:var(--pri);background:#F5F6FF}
+.sel-item input{margin-top:4px;accent-color:var(--pri);flex:none}
+.sel-item .cat{flex:none;font-size:11px;padding:1px 8px;border-radius:6px;background:#EEF0FF;color:var(--pri-d);font-weight:600;margin-top:2px}
+.sel-item .cat.f{background:#FFF4E3;color:#B45309}
+.sel-item .cat.v{background:#EFFCF6;color:#047857}
+.list-toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.mat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mat-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#FCFCFF}
+.mat-card .mt{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;margin-bottom:8px}
+.mat-card .mt.data{background:#E5F1FF;color:#1D6FD8}
+.mat-card .mt.case{background:#FFF4E3;color:#B45309}
+.mat-card .mt.view{background:#EFFCF6;color:#047857}
+.mat-card .mt.tool{background:#F3E8FF;color:#7C3AED}
+.mat-card h4{font-size:14px;margin-bottom:6px}
+.mat-card p{font-size:13px;color:var(--ink2)}
+.mat-card .use{font-size:12px;color:var(--ink3);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.summary-bar{position:sticky;bottom:10px;background:#1E2233;color:#fff;border-radius:14px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(20,20,50,.25);font-size:13.5px}
+.summary-bar b{color:#A5B4FC}
+.stepnav{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.empty{background:#FAFBFF;border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;color:var(--ink3);font-size:14px}
+.empty .big{font-size:34px;margin-bottom:8px}
+.selected-chips{display:flex;flex-wrap:wrap;gap:8px}
+.selected-chips .sc{background:#EEF0FF;border:1px solid #D9DDFB;color:var(--pri-d);font-size:12.5px;padding:5px 12px;border-radius:18px}
+.selected-chips .sc.gold{background:#FFF4E3;border-color:#FFE1B8;color:#B45309}
+.selected-chips .sc.green{background:#EFFCF6;border-color:#C9F0DF;color:#047857}
+textarea.ta{width:100%;min-height:130px;border:2px solid var(--line);border-radius:12px;padding:12px 14px;outline:none;resize:vertical;transition:.2s;background:#fff}
+textarea.ta:focus{border-color:var(--pri)}
+.upload-row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.file-label{display:inline-flex;align-items:center;gap:6px;background:#F3F4FA;border:1.5px dashed #C7CBF5;color:var(--pri-d);padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.file-label input{display:none}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+table.tb th{background:#F5F6FD;color:var(--ink2);font-size:12.5px;padding:9px 10px;text-align:left;border-bottom:2px solid var(--line);white-space:nowrap}
+table.tb td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tb tr:last-child td{border-bottom:none}
+.tbl-wrap{overflow-x:auto;border-radius:12px}
+.script-row-num{font-weight:800;color:var(--pri-d)}
+.radio-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.radio-pill{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ink2);transition:.15s}
+.radio-pill input{accent-color:var(--pri)}
+.radio-pill.on{border-color:var(--pri);background:#F5F6FF;color:var(--pri-d)}
+.output-box{background:#FAFBFF;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px;line-height:1.9;white-space:pre-wrap}
+.polish-note{background:#FFF9EC;border:1px solid #FFE9BD;border-radius:10px;padding:10px 14px;font-size:13px;color:#8A6116;margin-top:10px}
+.polish-note b{color:#B45309}
+.plat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.plat-pick{border:1.5px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;cursor:pointer;transition:.15s;background:#fff;user-select:none}
+.plat-pick:hover{border-color:#C7CBF5}
+.plat-pick.on{border-color:var(--pri);background:#F5F6FF;box-shadow:0 3px 10px rgba(99,102,241,.15)}
+.plat-pick .pi{font-size:26px}
+.plat-pick .pn{font-size:13.5px;font-weight:700;margin-top:4px}
+.plat-pick .pd{font-size:11px;color:var(--ink3);margin-top:2px}
+.plat-card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.plat-card .ph{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:10px}
+.plat-card .ph .badge{font-size:11px;background:#EEF0FF;color:var(--pri-d);padding:2px 8px;border-radius:7px;font-weight:600}
+.kv{display:flex;gap:8px;margin-bottom:8px;font-size:13.5px}
+.kv .k{flex:none;width:74px;color:var(--ink3)}
+.kv .v{flex:1}
+.rec-editor .rec-row{display:grid;grid-template-columns:1.4fr 1.6fr repeat(6,1fr) 34px;gap:6px;margin-bottom:8px;align-items:center}
+.rec-editor input{width:100%;padding:8px 8px;border:1.5px solid var(--line);border-radius:8px;outline:none;font-size:12.5px}
+.rec-editor input:focus{border-color:var(--pri)}
+.rec-editor .rm{background:#FDECEC;color:var(--bad);width:30px;height:30px;border-radius:8px;font-weight:800}
+.rec-head{display:grid;grid-template-columns:1.4fr 1.6fr repeat(6,1fr) 34px;gap:6px;font-size:11.5px;color:var(--ink3);margin-bottom:6px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric{background:linear-gradient(160deg,#F7F8FF,#fff);border:1px solid var(--line);border-radius:14px;padding:14px}
+.metric .mk{font-size:12px;color:var(--ink3)}
+.metric .mv{font-size:22px;font-weight:800;color:var(--pri-d);margin-top:2px}
+.metric .ms{font-size:11.5px;color:var(--ink3);margin-top:2px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chart-box{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.chart-box h4{font-size:13.5px;color:var(--ink2);margin-bottom:8px}
+.chart-box canvas{width:100%;height:230px;display:block}
+.sent-line{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;margin-bottom:6px;font-size:13.5px;background:#F7F8FD}
+.sent-line .st{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:1px}
+.sent-line .st.pos{background:#E8F8F1;color:#0B9E74}
+.sent-line .st.neg{background:#FDECEC;color:#DC2626}
+.sent-line .st.mid{background:#EEF0F7;color:#6B7280}
+.issue-item{display:flex;gap:10px;padding:12px;border-radius:12px;margin-bottom:10px;font-size:14px;background:#FFF8F0;border:1px solid #FFE8CC}
+.issue-item .ic{flex:none;font-size:18px}
+.issue-item.good{background:#F2FBF7;border-color:#CFF0E2}
+.sugg-item{display:flex;gap:10px;padding:11px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;background:#F5F6FF;border:1px solid #E2E5FB}
+.sugg-item .no{flex:none;width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.copy-all-row{display:flex;justify-content:flex-end;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#1E2233;color:#fff;padding:10px 22px;border-radius:12px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--ink3);font-size:12px;padding:0 16px 34px}
+.section-title{font-size:14px;font-weight:700;color:var(--ink2);margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--grad)}
+.track-badge{display:inline-flex;align-items:center;gap:6px;background:#EEF0FF;color:var(--pri-d);font-weight:700;padding:5px 14px;border-radius:20px;font-size:13px}
+@media (max-width:860px){
+  .grid2,.mat-grid,.chart-grid{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr 1fr}
+  .plat-grid{grid-template-columns:repeat(3,1fr)}
+  .metric-grid{grid-template-columns:1fr 1fr}
+  .st-item .nm{display:none}
+  .st-item.active .nm{display:block}
+  .rec-editor .rec-row,.rec-head{grid-template-columns:1.2fr 1.2fr repeat(6,.8fr) 30px}
+  header{padding:20px 14px 58px}
+}
+@media (max-width:560px){
+  .plat-grid{grid-template-columns:repeat(2,1fr)}
+  .rec-editor{overflow-x:auto}
+  .rec-editor .rec-row,.rec-head{min-width:760px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="ic">🎬</span>自媒体创作工具台</div>
+  <div class="sub">账号定位 · 选材素材 · 创作打磨 · 多平台发布 · 数据复盘，一站式走通创作全流程</div>
+</header>
+
+<div class="stepper-wrap">
+  <div class="stepper" id="stepper">
+    <div class="st-item" data-step="1"><span class="num">1</span><span class="nm">账号定位</span></div>
+    <div class="st-item" data-step="2"><span class="num">2</span><span class="nm">选材与素材</span></div>
+    <div class="st-item" data-step="3"><span class="num">3</span><span class="nm">创作与打磨</span></div>
+    <div class="st-item" data-step="4"><span class="num">4</span><span class="nm">多平台发布</span></div>
+    <div class="st-item" data-step="5"><span class="num">5</span><span class="nm">数据复盘</span></div>
+  </div>
+</div>
+
+<main>
+<!-- ============ 第一步 账号定位 ============ -->
+<section class="step active" id="step-1">
+  <div class="card">
+    <h3>🔍 搜索你的自媒体赛道</h3>
+    <div class="desc">输入你想做的赛道关键词，工具台将分析赛道优势、生成用户画像与需求分析，给出差异化定位建议，并产出账号简介与人设文案。</div>
+    <div class="searchbar">
+      <input type="text" id="track-input" placeholder="例如：美食、职场成长、宠物、健身塑形……" maxlength="20">
+      <button class="btn-pri" id="btn-search" data-primary-action>开始定位分析</button>
+    </div>
+    <div class="quick-chips" id="quick-tracks"></div>
+  </div>
+  <div id="s1-result"></div>
+  <div class="stepnav">
+    <span></span>
+    <button class="btn-pri" id="next-1">下一步：选材与素材收集 →</button>
+  </div>
+</section>
+
+<!-- ============ 第二步 选材与素材收集 ============ -->
+<section class="step" id="step-2">
+  <div class="card">
+    <h3>📚 选材与素材收集 <span class="track-badge" id="s2-track"></span></h3>
+    <div class="desc">围绕你的赛道挖掘热门选题与长尾关键词，生成 30 条选题库与 20 条内容标题，并整理参考素材、提炼核心观点。勾选你想用的内容，将自动带入下一步创作。</div>
+    <div class="list-toolbar">
+      <button class="btn-ghost" id="btn-regen2">🔄 换一批内容</button>
+      <span class="hint" style="align-self:center">换一批会基于当前赛道重新生成选题与标题</span>
+    </div>
+  </div>
+  <div id="s2-body"></div>
+  <div class="summary-bar" id="s2-summary" style="display:none">
+    <span>已选 <b id="cnt-topic">0</b> 个选题 · <b id="cnt-title">0</b> 条标题 · <b id="cnt-view">0</b> 个观点</span>
+    <button class="btn-pri" style="padding:9px 20px;font-size:14px" id="next-2">下一步：内容创作 →</button>
+  </div>
+  <div class="stepnav">
+    <button class="btn-ghost" id="prev-2">← 上一步</button>
+    <span class="hint">底部有已选汇总条，选好后点「下一步」</span>
+  </div>
+</section>
+
+<!-- ============ 第三步 内容创作与打磨 ============ -->
+<section class="step" id="step-3">
+  <div class="card">
+    <h3>✍️ 创作素材确认</h3>
+    <div class="desc">以下是你从选题库带入的内容，也可以直接粘贴或上传你自己的文案，工具台将生成文字脚本与文案稿件，并帮你优化结构、润色表达。</div>
+    <div class="section-title">已选题材（来自上一步）</div>
+    <div class="selected-chips" id="s3-chips"></div>
+    <div class="section-title">自定义文案（可选，粘贴或上传 .txt 文件）</div>
+    <textarea class="ta" id="s3-usertext" placeholder="把你写好的草稿、灵感片段粘贴到这里，工具台会帮你重排结构并润色；不填则根据上方选题自动生成。"></textarea>
+    <div class="upload-row">
+      <label class="file-label">📂 上传文案文件<input type="file" id="s3-file" accept=".txt,.md"></label>
+      <span class="hint" id="s3-fileinfo"></span>
+      <span class="hint" style="margin-left:auto" id="s3-wordcount">0 字</span>
+    </div>
+  </div>
+  <div class="card" style="text-align:center">
+    <button class="btn-pri" id="btn-generate3" data-primary-action>✨ 生成文字脚本与文案稿件</button>
+  </div>
+  <div id="s3-result"></div>
+  <div class="stepnav">
+    <button class="btn-ghost" id="prev-3">← 上一步</button>
+    <button class="btn-pri" id="next-3">下一步：多平台发布 →</button>
+  </div>
+</section>
+
+<!-- ============ 第四步 多平台发布 ============ -->
+<section class="step" id="step-4">
+  <div class="card">
+    <h3>🚀 选择发布平台</h3>
+    <div class="desc">勾选你要分发的平台，工具台会梳理各平台差异，结合平台调性生成定制标题、推荐话题与发布时间，并输出一份发布排期建议。</div>
+    <div class="plat-grid" id="plat-grid"></div>
+  </div>
+  <div id="s4-result"></div>
+  <div class="stepnav">
+    <button class="btn-ghost" id="prev-4">← 上一步</button>
+    <button class="btn-pri" id="next-4">下一步：数据复盘 →</button>
+  </div>
+</section>
+
+<!-- ============ 第五步 数据复盘与优化 ============ -->
+<section class="step" id="step-5">
+  <div class="card">
+    <h3>📊 录入内容链接与后台数据</h3>
+    <div class="desc">粘贴已发布内容的链接，填入平台后台的各项数据（已预填示例数据，可直接修改），再粘贴用户评论，工具台将生成数据分析报告、可视化图表与优化建议。</div>
+    <div class="rec-editor" id="rec-editor">
+      <div class="rec-head"><span>内容名称</span><span>内容链接</span><span>播放/阅读</span><span>点赞</span><span>评论</span><span>转发</span><span>收藏</span><span>涨粉</span><span></span></div>
+      <div id="rec-rows"></div>
+    </div>
+    <div class="list-toolbar">
+      <button class="btn-mini" id="btn-addrec">＋ 添加一条内容数据</button>
+    </div>
+    <div class="section-title">用户评论与反馈（每行一条）</div>
+    <textarea class="ta" id="s5-comments" placeholder="从平台后台复制评论粘贴到这里，每行一条，工具台会做情感分析并归纳反馈。"></textarea>
+  </div>
+  <div class="card" style="text-align:center">
+    <button class="btn-pri" id="btn-generate5" data-primary-action>📈 生成复盘报告与优化建议</button>
+  </div>
+  <div id="s5-result"></div>
+  <div class="stepnav">
+    <button class="btn-ghost" id="prev-5">← 上一步</button>
+    <button class="btn-ghost" id="btn-restart">↻ 开始新一轮创作</button>
+  </div>
+</section>
+</main>
+
+<footer>自媒体创作工具台 · 所有分析与生成内容基于内置知识库与模板引擎在本地完成，数据仅保存在当前页面</footer>
+<div id="toast"></div>
+
+<script>
+/* ================= 工具函数 ================= */
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.from(document.querySelectorAll(s))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function hashStr(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(rng,arr){return arr[Math.floor(rng()*arr.length)]}
+function shuffle(rng,arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show')},1900)}
+function copyText(txt,tip){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(tip||'已复制到剪贴板')},function(){fallbackCopy(txt,tip)})}
+  else{fallbackCopy(txt,tip)}
+}
+function fallbackCopy(txt,tip){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(tip||'已复制到剪贴板')}catch(e){toast('复制失败，请手动选择复制')}document.body.removeChild(ta)}
+function fmt(n){n=Number(n)||0;if(n>=10000)return (n/10000).toFixed(1).replace(/\.0$/,'')+'w';return String(n)}
+
+/* ================= 赛道知识库 ================= */
+var TRACKS={
+food:{name:'美食',kw:['美食','做饭','菜谱','烹饪','厨房','烘焙','探店','吃','料理','家常菜'],
+ crowd:{age:'18-35 岁为主力',sex:'女性占比约 65%',city:'新一线与二线城市居多',id:'上班族、学生党、家庭掌勺人'},
+ pains:['每天不知道吃什么，做饭决策成本高','跟着教程做总是翻车，步骤看不懂','想吃健康一点但没时间准备','外卖吃腻又担心卫生和健康'],
+ needs:['简单快手的菜谱教学，最好 10 分钟内','新手零失败的避坑指南','低成本食材替代方案','真实探店测评帮忙避雷'],
+ money:['好物联盟带货（厨具/食材）','品牌探店与商单合作','付费菜谱与系统课程','直播带货生鲜与零食'],
+ diffs:['主打「10 分钟快手菜」，直击没时间做饭的痛点','做「翻车对比实验」，用真实失败建立信任感','聚焦「一人食」小份量，抓住独居经济','结合本地时令食材，做出地域特色记忆点'],
+ topics:['10 分钟快手菜','新手烘焙避坑','外卖健康吃法','时令食材挑选','低成本一人食','厨房神器测评'],
+ data:['美食类内容平均完播率高于大盘约 28%，晚间 18-22 点是观看高峰','「快手」「懒人」是菜谱类搜索的高频意图词，长尾流量稳定','美食赛道变现链路宽，好物带货转化率高于多数泛生活类目'],
+ views:['美食内容的本质是帮用户降低「今天吃什么」的决策成本','先展示成品诱惑，再讲步骤，完播率更高','翻车与失败的经历比完美教程更能拉近距离'],
+ hot:['空气炸锅神仙吃法','10 分钟搞定一周便当','便利店隐藏吃法','低成本复刻网红店','减脂期也能吃的神仙料理','厨房小白第一道菜']},
+makeup:{name:'美妆护肤',kw:['美妆','化妆','护肤','彩妆','口红','粉底','面膜','成分','美妆教程'],
+ crowd:{age:'18-30 岁为主力',sex:'女性占比约 85%',city:'一线与新一线城市',id:'大学生、职场新人、精致妈妈'},
+ pains:['产品太多不会选，容易被营销收割','跟妆教程学不会，手残党劝退','换季烂脸不知道如何修护','预算有限买不起大牌'],
+ needs:['按肤质分类的产品推荐与避雷','保姆级分步化妆教程','成分党科普，看懂配料表','平价替代方案'],
+ money:['品牌商单与新品测评','好物联盟带货','付费妆容课程','直播试色带货'],
+ diffs:['只做「油痘肌/敏感肌」单一肤质，做深做透','「平价替代」横评，帮学生党省钱','成分科普+真人实测，建立专业信任','通勤 5 分钟妆容，绑定具体生活场景'],
+ topics:['油痘肌护肤流程','新手化妆误区','平价大牌替代','成分科普','通勤快速妆容','换季修护'],
+ data:['美妆是商单密度最高的赛道之一，品牌投放预算常年居前','「平价替代」「学生党」是搜索高频词，精准转化率高','测评类内容收藏率显著高于纯教程类'],
+ views:['美妆内容信任大于流量，真实实测比精美摆拍更涨粉','把「适合谁」说清楚，比说「有多好」更能促成收藏','成分科普是建立专业人设的最快路径'],
+ hot:['黄黑皮显白口红测评','早八人 5 分钟通勤妆','学生党百元护肤全套','换季烂脸急救指南','伪素颜底妆教程','大牌平替真实对比']},
+knowledge:{name:'知识教育',kw:['知识','教育','学习','干货','科普','课程','考试','技能','读书','成长'],
+ crowd:{age:'20-40 岁为主力',sex:'男女均衡',city:'全线城市分布',id:'学生、职场人、终身学习者'},
+ pains:['信息过载，找不到系统靠谱的学习路径','收藏了很多干货但从来不消化','想提升技能但坚持不下来','分不清哪些知识值得投入时间'],
+ needs:['体系化的学习路线图','把复杂概念讲透的通俗科普','可直接套用的模板与工具','陪伴式打卡与监督机制'],
+ money:['付费课程与训练营','知识星球/会员社群','书籍与工具带货','企业内训与咨询'],
+ diffs:['把大知识拆成「3 分钟能学会」的颗粒，降低门槛','只做单一细分领域的第一名，不求大而全','用生活案例讲专业概念，做翻译者','输出可直接套用的模板，让用户拿来即用'],
+ topics:['高效学习方法','零基础入门路线','概念通俗解释','实用模板工具','考试备考策略','知识变现路径'],
+ data:['知识类内容收藏率是各赛道之首，长尾流量可持续 6 个月以上','「零基础」「模板」「路线图」是高转化搜索词','知识付费用户对博主专业背景敏感度最高'],
+ views:['知识内容的竞争力=信息密度×表达通俗度','让用户「收藏=学会」的错觉变成真的学会，才有复购','系列化内容是知识账号涨粉的核心引擎'],
+ hot:['零基础自学XX完整路线','费曼学习法实操指南','高效笔记方法对比','普通人可以考的含金量证书','3 分钟看懂XX原理','保姆级备考时间规划']},
+career:{name:'职场成长',kw:['职场','工作','副业','面试','简历','跳槽','升职','职场干货','办公'],
+ crowd:{age:'22-35 岁为主力',sex:'女性占比约 55%',city:'一线与新一线城市',id:'应届生、职场新人、中层管理者'},
+ pains:['工作几年没有成长感，陷入重复劳动','不会向上管理，干得多却不被看见','想搞副业但不知道从哪开始','面试屡屡受挫，简历石沉大海'],
+ needs:['可复制的职场沟通与汇报话术','简历与面试的实操修改案例','副业冷启动的真实路径','办公效率工具与技巧'],
+ money:['求职辅导与简历服务','职场课程与训练营','效率工具带货','企业培训合作'],
+ diffs:['聚焦「0-3 年职场新人」做全程陪跑','真实案例拆解：把每一次汇报都变成教材','做「反向职场」内容：揭秘 HR 与管理者视角','副业实测系列，用真实收益数据建立信任'],
+ topics:['向上管理技巧','简历优化方法','面试高频问题','副业冷启动','高效办公工具','职场沟通话术'],
+ data:['职场内容互动率高的时段集中在工作日午休与周日晚','「话术」「模板」「案例」三类内容收藏率最高','职场赛道私域转化率高，适合做咨询类变现'],
+ views:['职场内容的价值在于「可代入」，读者要看到自己的影子','给方法必须配案例，否则就是正确的废话','焦虑共鸣引流+方法论留人，是职场号的经典结构'],
+ hot:['领导说「辛苦了」怎么回','HR 最反感的 5 种简历','下班后能做的靠谱副业','面试自我介绍万能公式','新人第一次汇报怎么讲','Excel 效率提升 10 倍的技巧']},
+fitness:{name:'健身塑形',kw:['健身','减肥','塑形','增肌','跑步','瑜伽','训练','身材','减脂'],
+ crowd:{age:'18-35 岁为主力',sex:'女性占比约 60%',city:'全线城市分布',id:'学生、上班族、产后妈妈'},
+ pains:['练了很久没效果，不知道动作对不对','减肥反弹，找不到可持续的方法','没时间去健身房','跟练视频强度不合适容易受伤'],
+ needs:['按场景（家/办公室）设计的训练计划','动作细节纠错与防受伤指南','可长期坚持的饮食方案','真实的身材变化记录'],
+ money:['健身课程与训练营','运动装备与食品带货','私教咨询','品牌商单'],
+ diffs:['主打「不去健身房」的家庭训练方案','做「跟练纠错」内容，解决练不对的痛点','记录真实 90 天变化，用过程建立信任','针对久坐族的 10 分钟碎片训练'],
+ topics:['家庭徒手训练','减脂饮食搭配','动作纠错指南','久坐族拉伸','训练计划制定','健身装备选择'],
+ data:['健身内容在夏季前 2 个月与年初迎来搜索高峰','「无器械」「10 分钟」「跟练」是高搜索量组合词','身材对比类内容转发率显著高于纯教学'],
+ views:['健身内容卖的不是动作，是「我也可以」的希望','真实记录比完美身材更有说服力','把训练拆到「今天就能做」的颗粒度才有行动'],
+ hot:['不去健身房练出马甲线','久坐族 10 分钟肩颈放松','减脂期怎么吃不饿','新手深蹲常见错误','居家跟练 20 分钟全身燃脂','跑步膝盖疼怎么办']},
+parenting:{name:'母婴育儿',kw:['母婴','育儿','宝宝','辅食','亲子','怀孕','宝妈','带娃','早教'],
+ crowd:{age:'25-38 岁为主力',sex:'女性占比约 90%',city:'全线城市分布',id:'新手爸妈、孕期家庭、二胎家庭'},
+ pains:['育儿信息互相矛盾，不知道该信谁','宝宝辅食不会做，营养跟不上','带娃焦虑，情绪无处排解','母婴产品太多怕交智商税'],
+ needs:['分月龄的喂养与护理指南','成分安全的母婴产品测评','可操作的早教互动方法','缓解育儿焦虑的真实分享'],
+ money:['母婴用品带货','品牌商单合作','育儿课程','付费咨询社群'],
+ diffs:['绑定具体月龄做「陪伴式」内容，如 6-12 月辅食专号','用「儿科指南+亲测」双背书建立可信度','主打爸爸带娃视角，制造差异化','做「翻车也真实」的育儿日常，拒绝完美人设'],
+ topics:['分月龄辅食教程','母婴好物避雷','早教互动游戏','宝宝睡眠引导','产后恢复','育儿焦虑缓解'],
+ data:['母婴用户决策谨慎，内容信任周期长但忠诚度高','「月龄」「成分」「安全」是母婴搜索三大核心词','母婴品类客单价高，带货佣金率居前'],
+ views:['母婴内容的第一原则是安全感，其次才是有用','把「我家娃真实反应」拍出来，比任何话术都有效','专业背书+真实记录，是母婴号信任的两大支柱'],
+ hot:['6 月龄第一口辅食怎么加','宝宝夜醒频繁怎么办','成分党妈妈测评婴儿面霜','1 岁宝宝一周辅食食谱','早教游戏在家就能做','待产包真实必备清单']},
+pet:{name:'宠物',kw:['宠物','猫','狗','萌宠','养猫','养狗','猫咪','宠物用品'],
+ crowd:{age:'18-32 岁为主力',sex:'女性占比约 70%',city:'一线与新一线城市',id:'独居青年、年轻情侣、宠物家庭'},
+ pains:['新手养宠手忙脚乱，遇到问题只会慌','宠物食品用品选择困难，怕买到毒粮','宠物生病花费高，缺乏预防知识','上班族没时间陪伴，宠物有分离焦虑'],
+ needs:['按品种与年龄的喂养指南','宠物食品用品真实测评','常见病识别与预防知识','宠物行为解读与训练方法'],
+ money:['宠物食品用品带货','品牌商单','宠物医疗咨询合作','周边与表情包衍生'],
+ diffs:['专注单一品种做深（如只做布偶猫/柯基）','「宠物医院视角」科普，做专业翻译','做「领养代替购买」公益向内容，攒路人缘','记录宠物成长日记，养成系吸粉'],
+ topics:['新手养宠指南','宠粮测评','宠物健康信号','行为训练技巧','宠物用品避雷','领养故事'],
+ data:['宠物内容完播率与互动率双高，是天然的流量赛道','「新手」「测评」「症状」是宠物搜索三大场景词','宠物食品复购率高，带货长期价值大'],
+ views:['宠物内容的流量密码是情绪价值，专业是变现密码','把宠物拟人化叙事，粉丝粘性翻倍','健康问题内容要标注「及时就医」，专业与责任并重'],
+ hot:['新手第一次养猫必备清单','猫粮配料表怎么看','狗狗拆家怎么办','猫咪呕吐的 5 种原因','多猫家庭如何和平共处','宠物看病省钱攻略']},
+travel:{name:'旅行户外',kw:['旅行','旅游','户外','露营','攻略','景点','徒步','自驾游','穷游'],
+ crowd:{age:'20-38 岁为主力',sex:'女性占比约 58%',city:'一线与新一线城市',id:'学生、年轻白领、亲子家庭'},
+ pains:['攻略信息过期，照着走踩坑','预算有限不知道怎么省钱','小众地方找不到可靠信息','行程不会规划，时间总不够用'],
+ needs:['实时更新的路线与费用明细','小众目的地的真实体验','按预算分层的玩法方案','拍照出片的机位与技巧'],
+ money:['酒旅平台合作与佣金','户外装备带货','定制行程与咨询服务','文旅商单'],
+ diffs:['主打「人均预算透明」，每条攻略附真实花费','专做「小众冷门目的地」避开红海','「48 小时城市微度假」绑定周末场景','户外装备实测，做可信赖的装备库'],
+ topics:['小众目的地攻略','预算规划方法','拍照出片机位','装备实测','行程模板','避坑指南'],
+ data:['旅行内容在节假日前 2-3 周搜索量翻倍，提前布局是关键','「人均」「攻略」「避坑」是旅行搜索黄金组合词','旅行类内容收藏率极高，用户决策周期长'],
+ views:['旅行内容的核心资产是「可复用性」，收藏即价值','费用越透明，信任越强，转化越高','把一次旅行拆成 5 条内容，素材利用率最大化'],
+ hot:['人均 500 的周末小城游','XX 城市 48 小时保姆级攻略','露营新手装备清单','小众海岛真实测评','自驾游路线规划模板','景点拍照避雷指南']},
+home:{name:'家居生活',kw:['家居','家装','收纳','租房','装修','好物','生活方式','改造'],
+ crowd:{age:'23-40 岁为主力',sex:'女性占比约 72%',city:'全线城市分布',id:'租房青年、新婚家庭、装修业主'},
+ pains:['租房空间小，收纳混乱','装修怕被坑，预算总超支','想提升生活品质但不知从哪入手','家居产品参数看不懂'],
+ needs:['低成本改造的可复制方案','装修全流程避坑清单','按空间分类的收纳方法','真实使用后的好物推荐'],
+ money:['家居好物带货','家装平台合作','品牌商单','设计咨询服务'],
+ diffs:['专注「租房改造」细分，不动硬装也能变美','做「装修翻车实录」，用教训换信任','「100 元以内好物」系列，主打极致性价比','按 10㎡ 小户型做极限收纳示范'],
+ topics:['租房改造方案','装修避坑清单','收纳技巧','平价好物推荐','小户型设计','家电选购指南'],
+ data:['家居内容收藏率位居生活类前列，长尾效应显著','「改造」「收纳」「避坑」是家居三大流量入口','家居带货客单价高，转化依赖长期信任'],
+ views:['家居内容卖的是「生活变好的可能性」','改造前后对比是最强的视觉钩子','真实使用一周后的评价，比开箱更有说服力'],
+ hot:['10㎡ 出租屋改造全过程','厨房收纳翻倍技巧','装修最后悔的 8 个决定','百元内提升幸福感好物','小户型客厅布局方案','洗衣机选购终极指南']},
+emotion:{name:'情感心理',kw:['情感','心理','恋爱','婚姻','情绪','治愈','人际','亲密关系','心理学科普'],
+ crowd:{age:'20-38 岁为主力',sex:'女性占比约 75%',city:'全线城市分布',id:'恋爱中人群、已婚人士、高压职场人'},
+ pains:['情绪内耗严重却找不到出口','亲密关系中反复踩同一个坑','不会拒绝，讨好型人格困扰','心理学知识碎片化，难以自助'],
+ needs:['具体场景的沟通话术','可自查的情绪管理方法','真实案例的拆解与建议','系统的心理学入门内容'],
+ money:['心理咨询导流','情感课程与书籍带货','付费社群','品牌内容合作'],
+ diffs:['绑定单一场景深耕，如「职场人际」或「原生家庭」','用「心理学概念+真实来信」结构做内容','做「情绪急救包」短内容，解决即时需求','理性拆解代替鸡汤，建立专业感'],
+ topics:['情绪管理方法','亲密关系沟通','讨好型人格','原生家庭课题','心理学概念科普','自我成长记录'],
+ data:['情感内容夜间 21-24 点互动率达到全天峰值','「怎么办」「正常吗」「如何走出」是情感搜索高频句式','情感类粉丝粘性高，私域转化与课程复购率好'],
+ views:['情感内容的第一要务是「被理解」，其次才是建议','案例要具体到细节，读者才会代入自己','专业边界要清晰：科普不等于诊疗，必要时引导求助专业'],
+ hot:['总是讨好别人怎么办','冷暴力的 5 个信号','情绪上头时的急救方法','如何走出分手阴影','原生家庭的影响能摆脱吗','高敏感人群自救指南']},
+tech:{name:'科技数码',kw:['科技','数码','手机','电脑','评测','相机','数码产品','AI','智能设备'],
+ crowd:{age:'18-35 岁为主力',sex:'男性占比约 70%',city:'全线城市分布',id:'学生、数码发烧友、效率办公人群'},
+ pains:['参数看不懂，选购全靠营销话术','怕买贵买错，决策焦虑','新设备不会发挥全部功能','信息更新太快跟不上'],
+ needs:['按预算与用途的选购清单','真实场景体验式评测','隐藏功能与效率技巧','新旧机型对比决策'],
+ money:['电商带货佣金','品牌商单评测','内容平台创作激励','付费咨询与配置单'],
+ diffs:['专做「预算机型推荐」，服务大多数普通用户','「一周真实体验」代替参数罗列','聚焦单一品类做最全数据库，如笔记本或耳机','把 AI 工具讲成普通人能用的效率神器'],
+ topics:['预算机型推荐','新品评测','隐藏功能技巧','选购避坑','效率工具','新旧对比'],
+ data:['数码内容在电商大促前搜索量激增，节点营销价值高','「值得买吗」「对比」「推荐」是数码搜索三大决策词','数码带货客单价高，粉丝信任是转化前提'],
+ views:['数码内容要说人话：把参数翻译成体验','结论前置+理由展开，符合决策型观众的阅读习惯','保持独立客观，是数码评测号最值钱的资产'],
+ hot:['3000 元档手机怎么选','学生党笔记本推荐','新机一周真实体验','耳机降噪横评','普通人该为 AI 付费吗','旧手机还能坚持几年']},
+fashion:{name:'时尚穿搭',kw:['穿搭','时尚','服装','搭配','衣服','OOTD','风格','潮流','衣橱'],
+ crowd:{age:'18-32 岁为主力',sex:'女性占比约 80%',city:'一线与新一线城市',id:'学生、职场新人、时尚爱好者'},
+ pains:['衣柜很多衣服却不会搭','身材有短板不知道如何扬长避短','跟风买完就后悔','预算有限追不上潮流'],
+ needs:['按身材类型的搭配公式','一衣多穿的胶囊衣橱方案','平价品牌真实上身测评','场景化穿搭（面试/约会/通勤）'],
+ money:['服装带货与店铺合作','品牌商单','穿搭课程','直播带货'],
+ diffs:['绑定单一身材痛点，如「小个子」「微胖」专属搭配','做「一衣多穿」挑战，帮用户省衣橱钱','「旧衣改造」环保向内容，差异化明显','通勤穿搭按行业细分，精准狙击目标人群'],
+ topics:['身材搭配公式','一衣多穿','平价穿搭','场景穿搭','胶囊衣橱','风格诊断'],
+ data:['穿搭内容换季期流量翻倍，3-4 月与 9-10 月是关键节点','「小个子」「微胖」「通勤」是高精准搜索修饰词','穿搭带货转化链路短，是电商属性最强的赛道之一'],
+ views:['穿搭内容要给「公式」而不是「灵感」，才能被复制','真人实穿+身材数据透明，是信任的基础','把搭配讲成场景解决方案，转化率更高'],
+ hot:['小个子显高穿搭公式','微胖梨形身材怎么穿','一件白衬衫的 7 种穿法','面试穿搭避雷指南','百元平价穿搭合集','胶囊衣橱 30 件清单']}
+};
+var GENERIC={crowd:{age:'18-40 岁内容消费主力',sex:'男女比例接近均衡',city:'新一线与二线城市为主',id:'对该领域有兴趣的学习者与消费者'},
+ pains:['入门门槛不清晰，找不到靠谱的学习路径','信息分散且质量参差，筛选成本高','缺少可复制的方法与模板','担心投入时间金钱后没有效果'],
+ needs:['系统化的入门指南与路线图','真实案例与避坑经验','可直接套用的模板与工具','持续的陪伴式内容与答疑'],
+ money:['知识付费与课程','产品带货与商单合作','付费社群与咨询','平台创作激励'],
+ diffs:['聚焦细分人群做深，不做泛内容','用真实过程记录代替结果展示','输出模板化工具，让用户拿来即用','绑定具体场景，给出即时可用的方案'],
+ topics:['入门指南','避坑经验','实用工具','案例拆解','趋势观察','常见问题'],
+ data:['该赛道内容需求稳定，搜索流量以入门与避坑类问题为主','「新手」「教程」「推荐」是该领域搜索的高频组合词','内容收藏率与实用度正相关，干货比例决定长尾流量'],
+ views:['先解决「从 0 到 1」的问题，再谈进阶','真实案例比抽象方法更有说服力','持续稳定的更新是账号信任的基石'],
+ hot:['新手入门完整指南','最常见的 5 个误区','实用工具推荐','真实案例拆解','快速上手方法','避坑经验分享']};
+
+function matchTrack(q){
+  q=String(q).trim();
+  var keys=Object.keys(TRACKS);
+  for(var i=0;i<keys.length;i++){
+    var t=TRACKS[keys[i]];
+    var all=t.kw.concat([t.name]);
+    for(var j=0;j<all.length;j++){
+      if(q.indexOf(all[j])>=0||all[j].indexOf(q)>=0){return t}
+    }
+  }
+  return null;
+}
+function getTrackInfo(q){
+  var t=matchTrack(q);
+  if(t){return {name:t.name,d:t,builtin:true}}
+  var g=JSON.parse(JSON.stringify(GENERIC));
+  return {name:q,d:g,builtin:false};
+}
+
+/* ================= 全局状态 ================= */
+var state={track:null,trackName:'',seed:1,s1:null,s2:null,sel:{topics:[],titles:[],views:[]},s3:null,platforms:[],s5:null};
+var cur=1,unlocked=1;
+
+/* ================= 第一步：账号定位 ================= */
+function renderQuickTracks(){
+  var list=['美食','职场成长','健身塑形','宠物','知识教育','母婴育儿','旅行户外','家居生活','情感心理','科技数码'];
+  var box=$('#quick-tracks');box.innerHTML='';
+  list.forEach(function(n){
+    var b=document.createElement('span');b.className='qc';b.textContent=n;
+    b.onclick=function(){$('#track-input').value=n;doSearch()};
+    box.appendChild(b);
+  });
+}
+function doSearch(){
+  var q=$('#track-input').value.trim();
+  if(!q){toast('请先输入一个赛道关键词');return}
+  var info=getTrackInfo(q);
+  state.track=info;state.trackName=info.name;state.seed=hashStr(q)+1;
+  state.s1=buildS1(info,state.seed);
+  state.s2=null;state.sel={topics:[],titles:[],views:[]};state.s3=null;
+  renderS1();
+  unlocked=Math.max(unlocked,2);renderStepper();
+}
+function buildS1(info,seed){
+  var rng=mulberry32(seed);var d=info.d;
+  var dims=[
+    {k:'市场需求',v:78+Math.floor(rng()*18)},
+    {k:'竞争强度',v:info.builtin?(55+Math.floor(rng()*30)):(45+Math.floor(rng()*30))},
+    {k:'变现潜力',v:72+Math.floor(rng()*22)},
+    {k:'内容门槛',v:35+Math.floor(rng()*35)},
+    {k:'用户粘性',v:68+Math.floor(rng()*25)}
+  ];
+  var comp=dims[1].v;
+  var compTxt=comp>=75?'竞争较为激烈，头部账号集中，建议以细分人群切入，避免正面硬刚':(comp>=60?'竞争中等，仍有差异化空间，关键是找准尚未被满足的细分需求':'竞争相对缓和，属于蓝海窗口期，适合尽快建立先发优势');
+  var summary='「'+info.name+'」赛道整体处于'+(dims[0].v>=85?'高需求':'需求稳定')+'阶段，变现路径'+(dims[2].v>=85?'成熟多元':'清晰可行')+'。'+compTxt+'。内容门槛'+(dims[3].v>=60?'偏高，专业度是护城河':'适中，执行力与更新频率是关键')+'，用户粘性'+(dims[4].v>=80?'表现优秀，适合长期经营':'良好，需要持续输出价值维持关注')+'。';
+  var bios=[
+    {style:'专业信任型',txt:'专注'+info.name+'领域｜每天分享一条实用干货\n已帮 '+(1000+Math.floor(rng()*9000))+' 位朋友少走弯路\n'+d.needs[0]+'，关注我就够了'},
+    {style:'亲和陪伴型',txt:'一个在'+info.name+'路上踩过无数坑的普通人\n把踩过的坑都写成攻略给你\n慢慢来，我陪你一起变好 ✨'},
+    {style:'个性态度型',txt:'只讲真话的'+info.name+'博主\n不吹不黑，亲测才推荐\n关注我，'+(info.builtin?'让'+d.needs[0].slice(0,10)+'变得简单':'让'+info.name+'变得简单')}
+  ];
+  var persona='【身份定位】'+info.name+'领域的实战派创作者，'+(pick(rng,['用真实经验说话','把复杂的事讲简单','只做经过验证的内容']))+'\n'+
+    '【内容支柱】① '+d.topics[0]+' ② '+d.topics[1]+' ③ '+d.topics[2]+'\n'+
+    '【表达风格】'+pick(rng,['直给干货，不绕弯子','轻松幽默，像朋友聊天','理性克制，数据说话','真诚细腻，重陪伴感'])+'\n'+
+    '【记忆点】'+pick(rng,['固定的开场白与结尾口号','标志性的封面模板','每期一个可带走的小工具','真实翻车也照发不误'])+'\n'+
+    '【一句话人设】'+pick(rng,['做'+info.name+'内容里最实在的那一个','把'+info.name+'讲成大白话的人','你'+info.name+'路上随叫随到的搭子']);
+  return {dims:dims,summary:summary,crowd:d.crowd,pains:d.pains,needs:d.needs,diffs:d.diffs,bios:bios,persona:persona};
+}
+function pick2(arr,rng){return arr[Math.floor(rng()*arr.length)]}
+function renderS1(){
+  var s=state.s1,t=state.trackName;
+  var html='';
+  html+='<div class="card"><h3>⚡ '+esc(t)+' · 赛道优势分析 <span class="tag">五维评估</span></h3>';
+  s.dims.forEach(function(d){
+    html+='<div class="score-row"><span class="lb">'+d.k+'</span><div class="bar"><i data-w="'+d.v+'"></i></div><span class="sv">'+d.v+'</span></div>';
+  });
+  html+='<div class="polish-note" style="margin-top:14px"><b>综合研判：</b>'+esc(s.summary)+'</div></div>';
+  html+='<div class="grid2"><div class="card"><h3>👤 用户画像</h3><div class="grid3" style="grid-template-columns:1fr 1fr">';
+  html+='<div class="attr"><div class="k">年龄分布</div><div class="v">'+esc(s.crowd.age)+'</div></div>';
+  html+='<div class="attr"><div class="k">性别比例</div><div class="v">'+esc(s.crowd.sex)+'</div></div>';
+  html+='<div class="attr"><div class="k">地域分布</div><div class="v">'+esc(s.crowd.city)+'</div></div>';
+  html+='<div class="attr"><div class="k">典型身份</div><div class="v">'+esc(s.crowd.id)+'</div></div>';
+  html+='</div></div>';
+  html+='<div class="card"><h3>🎯 需求分析 <span class="tag">核心痛点</span></h3>';
+  s.pains.forEach(function(p,i){html+='<div class="pain-item"><span class="dot">'+(i+1)+'</span><span>'+esc(p)+'</span></div>'});
+  html+='</div></div>';
+  html+='<div class="card"><h3>💡 辅助定位与差异化建议</h3><div class="desc">结合赛道竞争格局与用户未被满足的需求，建议从以下方向切入：</div>';
+  s.diffs.forEach(function(d,i){
+    var parts=d.split('，');
+    html+='<div class="diff-item"><b>方向'+(i+1)+'：'+esc(parts[0])+'</b>'+(parts.length>1?' —— '+esc(parts.slice(1).join('，')):'')+'</div>';
+  });
+  html+='</div>';
+  html+='<div class="card"><h3>📝 账号简介 <span class="tag">三种风格 · 可换一批</span> <span style="flex:1"></span><button class="btn-mini" id="btn-rebio">🔄 换一批</button></h3>';
+  html+='<div id="bio-box">'+bioHtml(s.bios)+'</div></div>';
+  html+='<div class="card"><h3>🎭 人设文案 <button class="btn-mini" style="margin-left:auto" data-copy="persona">复制</button></h3><div class="persona-box" id="persona-box">'+esc(s.persona)+'</div></div>';
+  $('#s1-result').innerHTML=html;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    $$('#s1-result .bar i').forEach(function(el){el.style.width=el.getAttribute('data-w')+'%'})
+  })});
+  $$('#bio-box .cp').forEach(function(b){b.onclick=function(){copyText(b.getAttribute('data-t'),'已复制该条简介')}});
+  $('#btn-rebio').onclick=regenBio;
+  $$('[data-copy="persona"]').forEach(function(b){b.onclick=function(){copyText(state.s1.persona,'已复制人设文案')}});
+}
+function bioHtml(bios){
+  var h='';
+  bios.forEach(function(b){
+    h+='<div class="style-block"><button class="btn-mini cp" data-t="'+esc(b.txt)+'">复制</button><span class="st-name">'+esc(b.style)+'</span><div class="txt">'+esc(b.txt).replace(/\n/g,'<br>')+'</div></div>';
+  });
+  return h;
+}
+function regenBio(){
+  var rng=mulberry32(state.seed*7+Math.floor(Math.random()*100000));
+  var d=state.track.d,n=state.trackName;
+  var tplA=['专注'+n+'领域｜每天分享一条实用干货\n已帮 '+(1000+Math.floor(rng()*9000))+' 位朋友少走弯路\n'+d.needs[0]+'，关注我就够了',
+    n+'干货日更中｜'+(d.needs[1]||d.needs[0])+'\n合作请私信，内容只讲亲测有效的',
+    '深耕'+n+(3+Math.floor(rng()*7))+' 年｜把经验整理成地图\n跟着我，'+(d.topics[0])+'不再走弯路'];
+  var tplB=['一个在'+n+'路上踩过无数坑的普通人\n把踩过的坑都写成攻略给你\n慢慢来，我陪你一起变好 ✨',
+    '普通人的'+n+'成长日记\n不完美但真实，欢迎一起打卡\n你的每个关注都是我更新的动力',
+    '白天搬砖，晚上研究'+n+'\n这里记录我所有的尝试与翻车\n来和我一起慢慢变厉害'];
+  var tplC=['只讲真话的'+n+'博主\n不吹不黑，亲测才推荐\n关注我，让'+n+'变得简单',
+    '反焦虑'+n+'账号\n拒绝制造恐慌，只给解决方案\n看不惯的套路，我都替你说出来',
+    '极简主义'+n+'玩家\n能一句话说清的不写三段\n干货浓度过高，慎关'];
+  state.s1.bios=[{style:'专业信任型',txt:pick(rng,tplA)},{style:'亲和陪伴型',txt:pick(rng,tplB)},{style:'个性态度型',txt:pick(rng,tplC)}];
+  $('#bio-box').innerHTML=bioHtml(state.s1.bios);
+  $$('#bio-box .cp').forEach(function(b){b.onclick=function(){copyText(b.getAttribute('data-t'),'已复制该条简介')}});
+  toast('已换一批简介文案');
+}
+
+/* ================= 第二步：选材与素材收集 ================= */
+var TOPIC_PATS=[
+ {c:'教程',t:'{s}新手入门：从 0 开始的完整指南'},
+ {c:'教程',t:'手把手教你 {s}，保姆级步骤拆解'},
+ {c:'教程',t:'{s}速成攻略：7 天从入门到上手'},
+ {c:'避坑',t:'{s}最容易踩的 {n} 个坑，我替你踩过了'},
+ {c:'避坑',t:'新手做 {s} 最常见的错误，第 {n} 个最致命'},
+ {c:'避坑',t:'{s}避雷实录：这些钱我真的白花了'},
+ {c:'清单',t:'{s}必备清单：{n} 个你早晚用得到的'},
+ {c:'清单',t:'盘点 {n} 个 {s} 神器，最后一个真香'},
+ {c:'清单',t:'{s}工具合集：我私藏的 {n} 个宝藏'},
+ {c:'测评',t:'{s}红黑榜：真实对比后我只推荐这几个'},
+ {c:'测评',t:'花了 {n} 天实测 {s}，结果出乎意料'},
+ {c:'测评',t:'{s}到底值不值？一次讲清楚'},
+ {c:'案例',t:'从 0 到 1 做 {s}，我的 {n} 天全记录'},
+ {c:'案例',t:'拆解一个 {s} 爆款案例，他做对了什么'},
+ {c:'案例',t:'粉丝投稿：他在 {s} 上踩过的坑与逆袭'},
+ {c:'揭秘',t:'{t}圈不说的秘密：{s}背后的门道'},
+ {c:'揭秘',t:'内行人揭秘：{s}的真实成本与利润'},
+ {c:'揭秘',t:'为什么 90% 的人做 {s} 都失败了？真相在这'},
+ {c:'热点',t:'最近爆火的 {s}，现在入场晚不晚？'},
+ {c:'热点',t:'{s} 上热搜了，普通人能抓住的机会是什么'},
+ {c:'热点',t:'2026 年 {s} 趋势预测：{n} 个方向值得关注'},
+ {c:'互动',t:'你们做 {s} 遇到过最离谱的事是什么？'},
+ {c:'互动',t:'关于 {s}，评论区提问我逐条回答'},
+ {c:'互动',t:'晒出你的 {s} 成果，我来逐一点评'},
+ {c:'省钱',t:'预算有限也能做好 {s}：低成本方案公开'},
+ {c:'省钱',t:'月薪 3000 如何搞定 {s}？亲测有效'},
+ {c:'答疑',t:'{s} 高频问题 TOP {n}，一次全部答完'},
+ {c:'答疑',t:'私信问爆的 {s} 问题，今天统一回复'},
+ {c:'进阶',t:'{s} 进阶技巧：拉开差距的 {n} 个细节'},
+ {c:'进阶',t:'做了半年 {s}，我总结出这套方法论'}
+];
+var TITLE_PATS=[
+ {f:'数字式',t:'{n} 个 {s} 技巧，第 {n2} 个 90% 的人不知道'},
+ {f:'数字式',t:'{s} 全攻略：{n} 步搞定，少走 {n3} 年弯路'},
+ {f:'悬念式',t:'我劝你先别碰 {s}，除非看完这篇'},
+ {f:'悬念式',t:'{s} 水太深？那是你没遇到对的方法'},
+ {f:'反差式',t:'{s} 越努力越糟糕？真相恰恰相反'},
+ {f:'反差式',t:'被说烂的 {s}，其实 99% 的人都做反了'},
+ {f:'痛点式',t:'还在为 {s} 发愁？这篇就是为你写的'},
+ {f:'痛点式',t:'{s} 总翻车？先看看你是不是踩了这几个坑'},
+ {f:'利益式',t:'看完这篇，你的 {s} 效率至少翻倍'},
+ {f:'利益式',t:'一套方法搞定 {s}，亲测省了一半时间'},
+ {f:'身份式',t:'新手做 {s}，最该知道的就是这件事'},
+ {f:'身份式',t:'给所有想做 {s} 的普通人：一些真心话'},
+ {f:'紧迫式',t:'2026 年才开始做 {s}？来得及，但要这样开始'},
+ {f:'紧迫式',t:'{s} 的窗口期还剩多久？现在入场怎么抢'},
+ {f:'揭秘式',t:'内行人不说的 {s} 门道，今天全抖出来'},
+ {f:'揭秘式',t:'深扒 {s} 背后的逻辑，看完豁然开朗'},
+ {f:'对比式',t:'同样做 {s}，为什么别人起号比你快 10 倍'},
+ {f:'对比式',t:'{s} 的两种玩法，选错直接白费'},
+ {f:'警告式',t:'做 {s} 前不看这篇，大概率白忙一场'},
+ {f:'警告式',t:'别再这样搞 {s} 了，真的会后悔'}
+];
+function buildS2(seed){
+  var rng=mulberry32(seed);var d=state.track.d;var t=state.trackName;
+  var seeds=d.topics;
+  var hot=shuffle(rng,d.hot.concat(['新手做'+t+'的第一条内容发什么','关于'+t+'的真心话：我的阶段性复盘'])).slice(0,8);
+  var kwPats=['{t}怎么入门','{t}新手教程','{s}方法','{s}步骤','{s}避坑','{s}推荐','{t}需要多少钱','{t}多久能看到效果','{s}常见问题','{t}工具推荐','{s}模板','{t}变现方式'];
+  var kws=kwPats.map(function(p){return p.replace(/\{t\}/g,t).replace(/\{s\}/g,pick(rng,seeds))});
+  var topics=TOPIC_PATS.map(function(p){
+    return {cat:p.c,txt:p.t.replace(/\{t\}/g,t).replace(/\{s\}/g,pick(rng,seeds)).replace(/\{n\}/g,3+Math.floor(rng()*7)).replace(/\{n2\}/g,2+Math.floor(rng()*3))};
+  });
+  var titles=TITLE_PATS.map(function(p){
+    return {f:p.f,txt:p.t.replace(/\{s\}/g,pick(rng,seeds)).replace(/\{n\}/g,3+Math.floor(rng()*8)).replace(/\{n2\}/g,2+Math.floor(rng()*4)).replace(/\{n3\}/g,2+Math.floor(rng()*3))};
+  });
+  var mats=[];
+  d.data.forEach(function(x){mats.push({type:'data',title:'行业数据参考',desc:x,use:'适合用作脚本开头的数据背书或文案中的权威感来源'})});
+  mats.push({type:'case',title:'对标案例：'+pick(rng,seeds)+' 方向头部账号',desc:'选取 2-3 个该方向近 30 天点赞过千的爆款，拆解其标题结构、封面样式与评论区高频问题。',use:'创作时参考其结构与选题角度，注意模仿逻辑而非抄袭内容'});
+  mats.push({type:'case',title:'真实故事素材：用户来信/评论区故事',desc:'收集粉丝在「'+pick(rng,d.pains).slice(0,14)+'」问题上的真实经历，形成 2-3 个可讲述的小故事。',use:'用在脚本痛点引入环节，增强代入感'});
+  mats.push({type:'view',title:'可引用观点：'+d.views[0],desc:'将该观点与你的亲身经历结合，形成有出处、有例证的完整论述。',use:'适合放在文案中段作为核心论点'});
+  mats.push({type:'view',title:'可引用观点：'+d.views[1%d.views.length],desc:'补充一个反常识或差异化的视角，让内容有讨论空间。',use:'适合制造评论区互动话题'});
+  mats.push({type:'tool',title:'效率工具包：选题表 + 发布清单 + 数据记录表',desc:'建立三张表：选题库存表（记录 30 个选题状态）、发布检查清单（封面/标题/话题/时间）、数据复盘表（发布后 24h/72h 数据）。',use:'三张表可在视频中展示，本身就是内容素材'});
+  var views=d.views.concat(['做'+t+'内容，持续更新比单条爆款更重要，先保证每周稳定产出','把「'+pick(rng,d.pains).slice(0,12)+'」作为长期主线，所有内容围绕它展开']);
+  return {hot:hot,kws:kws,topics:topics,titles:titles,mats:mats,views:views};
+}
+function renderS2(){
+  if(!state.s2){state.s2=buildS2(state.seed*13+7)}
+  var s=state.s2;
+  $('#s2-track').textContent='当前赛道：'+state.trackName;
+  var h='';
+  h+='<div class="card"><h3>🔥 热门选题挖掘</h3><div class="desc">近期该赛道热度较高、值得跟进的选题方向：</div><div class="chips">';
+  s.hot.forEach(function(x){h+='<span class="chip hot">'+esc(x)+'</span>'});
+  h+='</div></div>';
+  h+='<div class="card"><h3>🔑 长尾关键词</h3><div class="desc">竞争较小、搜索意图明确的关键词，适合融入标题与正文，获取搜索流量：</div><div class="chips">';
+  s.kws.forEach(function(x){h+='<span class="chip kw">'+esc(x)+'</span>'});
+  h+='</div></div>';
+  h+='<div class="grid2"><div class="card"><h3>📋 选题库 <span class="tag">30 条</span></h3><div class="list-toolbar"><button class="btn-mini" id="sel-all-topic">全选</button><button class="btn-mini" id="sel-none-topic">清空</button><span class="hint" style="align-self:center">勾选要创作的选题</span></div><div class="sel-list" id="topic-list">';
+  s.topics.forEach(function(x,i){
+    h+='<label class="sel-item'+(state.sel.topics.indexOf(i)>=0?' on':'')+'"><input type="checkbox" data-g="topics" data-i="'+i+'"'+(state.sel.topics.indexOf(i)>=0?' checked':'')+'><span class="cat">'+esc(x.cat)+'</span><span>'+esc(x.txt)+'</span></label>';
+  });
+  h+='</div></div>';
+  h+='<div class="card"><h3>✏️ 内容标题库 <span class="tag">20 条</span></h3><div class="list-toolbar"><button class="btn-mini" id="sel-all-title">全选</button><button class="btn-mini" id="sel-none-title">清空</button><span class="hint" style="align-self:center">勾选心仪的标题</span></div><div class="sel-list" id="title-list">';
+  s.titles.forEach(function(x,i){
+    h+='<label class="sel-item'+(state.sel.titles.indexOf(i)>=0?' on':'')+'"><input type="checkbox" data-g="titles" data-i="'+i+'"'+(state.sel.titles.indexOf(i)>=0?' checked':'')+'><span class="cat f">'+esc(x.f)+'</span><span>'+esc(x.txt)+'</span></label>';
+  });
+  h+='</div></div></div>';
+  h+='<div class="card"><h3>🗂️ 素材搜集与整理 <span class="tag">'+s.mats.length+' 项</span></h3><div class="mat-grid">';
+  s.mats.forEach(function(m){
+    h+='<div class="mat-card"><span class="mt '+m.type+'">'+({data:'数据',case:'案例',view:'观点',tool:'工具'})[m.type]+'</span><h4>'+esc(m.title)+'</h4><p>'+esc(m.desc)+'</p><div class="use">💡 用法：'+esc(m.use)+'</div></div>';
+  });
+  h+='</div></div>';
+  h+='<div class="card"><h3>💎 核心观点提炼 <span class="tag">'+s.views.length+' 条</span></h3><div class="list-toolbar"><span class="hint">勾选你想在文案中表达的观点：</span></div>';
+  s.views.forEach(function(v,i){
+    h+='<label class="sel-item'+(state.sel.views.indexOf(i)>=0?' on':'')+'"><input type="checkbox" data-g="views" data-i="'+i+'"'+(state.sel.views.indexOf(i)>=0?' checked':'')+'><span class="cat v">观点</span><span>'+esc(v)+'</span></label>';
+  });
+  h+='</div>';
+  $('#s2-body').innerHTML=h;
+  bindS2();updateS2Summary();
+}
+function bindS2(){
+  $$('#s2-body input[type=checkbox]').forEach(function(cb){
+    cb.onchange=function(){
+      var g=cb.getAttribute('data-g'),i=Number(cb.getAttribute('data-i'));
+      var arr=state.sel[g];var idx=arr.indexOf(i);
+      if(cb.checked&&idx<0)arr.push(i);
+      if(!cb.checked&&idx>=0)arr.splice(idx,1);
+      cb.closest('.sel-item').classList.toggle('on',cb.checked);
+      updateS2Summary();
+    };
+  });
+  $('#sel-all-topic').onclick=function(){state.sel.topics=state.s2.topics.map(function(_,i){return i});renderS2();toast('已全选 30 条选题')};
+  $('#sel-none-topic').onclick=function(){state.sel.topics=[];renderS2()};
+  $('#sel-all-title').onclick=function(){state.sel.titles=state.s2.titles.map(function(_,i){return i});renderS2();toast('已全选 20 条标题')};
+  $('#sel-none-title').onclick=function(){state.sel.titles=[];renderS2()};
+}
+function updateS2Summary(){
+  $('#cnt-topic').textContent=state.sel.topics.length;
+  $('#cnt-title').textContent=state.sel.titles.length;
+  $('#cnt-view').textContent=state.sel.views.length;
+  $('#s2-summary').style.display='flex';
+}
+function regenS2(){
+  state.seed=state.seed+Math.floor(Math.random()*100000)+17;
+  state.s2=buildS2(state.seed*13+7);
+  state.sel={topics:[],titles:[],views:[]};
+  renderS2();toast('已重新生成选题与素材');
+}
+
+/* ================= 第三步：内容创作与打磨 ================= */
+function renderS3Chips(){
+  var box=$('#s3-chips');var h='';
+  var s2=state.s2;
+  if(s2){
+    state.sel.topics.forEach(function(i){if(s2.topics[i])h+='<span class="sc">📌 '+esc(s2.topics[i].txt)+'</span>'});
+    state.sel.titles.forEach(function(i){if(s2.titles[i])h+='<span class="sc gold">✏️ '+esc(s2.titles[i].txt)+'</span>'});
+    state.sel.views.forEach(function(i){if(s2.views[i])h+='<span class="sc green">💎 '+esc(s2.views[i])+'</span>'});
+  }
+  box.innerHTML=h||'<span class="hint">上一步没有勾选内容也没关系，可直接粘贴你的文案，或点击下方按钮按赛道自动生成。</span>';
+}
+function chosenTitle(){
+  var s2=state.s2;
+  if(s2&&state.sel.titles.length){return s2.titles[state.sel.titles[0]].txt}
+  if(s2&&state.sel.topics.length){return s2.topics[state.sel.topics[0]].txt}
+  return state.trackName+'新手最容易忽略的一件事';
+}
+function chosenTopic(){
+  var s2=state.s2;
+  if(s2&&state.sel.topics.length){return s2.topics[state.sel.topics[0]].txt}
+  return state.track.d.topics[0];
+}
+function chosenViews(){
+  var s2=state.s2,arr=[];
+  if(s2){state.sel.views.forEach(function(i){if(s2.views[i])arr.push(s2.views[i])})}
+  if(!arr.length)arr=[state.track.d.views[0]];
+  return arr.slice(0,3);
+}
+function buildScript(title,topic,views){
+  var t=state.trackName;
+  var rows=[
+    {n:1,scene:'开场钩子',dur:'0-3s',shot:'近景/快切',line:'「'+title+'」——把标题直接念出来，或用反差句抛出悬念。',tip:'封面大字+第一句台词一致'},
+    {n:2,scene:'痛点引入',dur:'3-10s',shot:'真人出镜/场景画面',line:'你是不是也遇到过：'+state.track.d.pains[0]+'？今天这条内容帮你一次解决。',tip:'展示痛点场景增强代入'},
+    {n:3,scene:'主体·要点一',dur:'10-25s',shot:'操作演示/图文卡片',line:views[0]+'。结合具体步骤或案例展开，给出可照做的动作。',tip:'配字幕强调关键词'},
+    {n:4,scene:'主体·要点二',dur:'25-40s',shot:'对比画面/数据图',line:(views[1]||state.track.d.views[1%state.track.d.views.length])+'。用一个真实案例或数据佐证。',tip:'插入对比图/数据截图'},
+    {n:5,scene:'主体·要点三',dur:'40-55s',shot:'操作演示/清单卡片',line:(views[2]||'最后这个最容易忽略，但决定了你能不能持续做下去')+'。给出避坑提醒。',tip:'用「最容易忽略」提示留人'},
+    {n:6,scene:'总结升华',dur:'55-62s',shot:'近景收束',line:'总结一下，'+t+'最关键的就是这三点。方法不难，难的是开始。',tip:'屏幕列出三点回顾'},
+    {n:7,scene:'互动引导',dur:'62-68s',shot:'真人出镜+引导字卡',line:'你在'+t+'上还遇到过什么问题？评论区告诉我，下期专门讲。关注我，少走弯路。',tip:'结尾提问提升评论率'}
+  ];
+  return rows;
+}
+function buildDraft(title,topic,views,userText){
+  var t=state.trackName,d=state.track.d;
+  var paras=[];
+  if(userText&&userText.trim().length>=20){
+    paras.push('【钩子·建议开场】'+title+'。');
+    var body=userText.trim().split(/\n+/).filter(function(x){return x.trim()});
+    body.forEach(function(p,i){paras.push(p.trim())});
+    paras.push('【互动结尾】关于'+t+'，你还有什么想问的？评论区告诉我。觉得有用的话，记得点赞收藏，我们下期见。');
+    return {paras:paras,mode:'rewrite'};
+  }
+  paras.push(title+'。');
+  paras.push('先问你一个问题：'+d.pains[0]+'，你中招了吗？别急，今天这条内容就是专门为你准备的。');
+  paras.push('第一，'+views[0]+'。很多人一开始就栽在这里，其实只要换个思路，问题立刻简单一半。');
+  paras.push('第二，'+(views[1]||d.views[1%d.views.length])+'。我自己亲测下来，这一步做得好不好，直接决定了后面的效果差距。');
+  paras.push('第三，也是最容易被忽略的一点：'+(views[2]||'持续比完美更重要')+'。先完成，再完美，你会感谢现在开始行动的自己。');
+  paras.push('说到底，'+t+'这件事，拼的不是天赋，而是方法和坚持。');
+  paras.push('你在'+t+'上还遇到过什么问题？评论区聊聊。觉得有帮助，点赞收藏一下，方便下次找到，我们下期见。');
+  return {paras:paras,mode:'gen'};
+}
+function polishText(text){
+  var notes=[];
+  var out=text;
+  out=out.replace(/因此|所以|从而/g,function(){notes.push('替换书面化连接词，口语表达更自然');return '所以说'});
+  out=out.replace(/非常/g,function(){notes.push('弱化泛化副词，改为具体表达');return '真的'});
+  out=out.replace(/进行(\S{2,4})/g,function(m,w){notes.push('去掉冗余动词「进行」，句子更利落');return w});
+  var sentences=out.match(/[^。！？]*[。！？]?/g)||[out];
+  var rebuilt=[];
+  sentences.forEach(function(s){
+    if(s.length>52){
+      var mid=Math.floor(s.length/2);
+      var cut=s.indexOf('，',mid-14);
+      if(cut>0&&cut<s.length-1){rebuilt.push(s.slice(0,cut+1)+'。'+s.slice(cut+1));notes.push('拆分超长句，降低阅读负担')}
+      else rebuilt.push(s);
+    } else rebuilt.push(s);
+  });
+  out=rebuilt.join('');
+  if(!/！/.test(out)){out=out.replace(/。$/,'！');notes.push('结尾改用感叹语气，增强行动号召力')}
+  if(notes.length===0)notes=['整体表达已较口语化，本次重点优化了段落节奏','加强了结尾的行动号召'];
+  notes=notes.filter(function(v,i,a){return a.indexOf(v)===i}).slice(0,6);
+  return {text:out,notes:notes};
+}
+function buildImagePrompts(title,topic){
+  var t=state.trackName,d=state.track.d;
+  var base='主体：'+topic+'；风格：明亮干净的现代插画风/真实摄影风；构图：';
+  return [
+    {role:'封面图',p:'主题封面：'+topic+'，'+pick2(['大字标题居中','三分构图主体突出'],mulberry32(hashStr(title)))+'，'+t+'相关元素点缀，暖色调高对比，留白处放标题文字位，比例 3:4'},
+    {role:'正文图 1',p:'场景图：真实使用场景下的'+topic+'，自然光，浅景深，突出细节质感，比例 4:3'},
+    {role:'正文图 2',p:'步骤信息图：'+topic+' 的 3 步流程，扁平化图标+简短文字标注，浅色背景，清晰易读，比例 4:3'},
+    {role:'正文图 3',p:'对比图：'+topic+' 前后效果对比，左右分屏构图，标注差异点，色彩鲜明，比例 4:3'},
+    {role:'金句卡片',p:'金句引用卡片：「'+d.views[0].slice(0,20)+'」，简约排版，品牌色背景，文字居中，比例 1:1'},
+    {role:'结尾引导图',p:'结尾互动图：点赞收藏关注的图标化表达，结合'+t+'元素，轻松活泼风格，比例 1:1'}
+  ];
+}
+function buildStoryboard(title,topic,views){
+  return [
+    {n:1,dur:'0-3s',jingbie:'竖屏 9:16',shot:'特写快切',screen:'标题大字砸出，配冲击性画面或表情特写',voice:'「'+title+'」',sfx:'重音音效+节奏感 BGM 进场'},
+    {n:2,dur:'3-8s',jingbie:'竖屏 9:16',shot:'中景真人',screen:'博主出镜抛出痛点问题，字幕同步',voice:'你是不是也遇到过这个问题？',sfx:'BGM 音量降低'},
+    {n:3,dur:'8-20s',jingbie:'竖屏 9:16',shot:'操作演示',screen:'要点一实操过程，关键步骤放慢+箭头标注',voice:views[0],sfx:'轻快 BGM'},
+    {n:4,dur:'20-32s',jingbie:'竖屏 9:16',shot:'对比/数据',screen:'要点二案例对比画面，插入数据卡片',voice:views[1]||state.track.d.views[1],sfx:'提示音'},
+    {n:5,dur:'32-45s',jingbie:'竖屏 9:16',shot:'清单字卡',screen:'要点三逐条弹出，配勾选动画',voice:views[2]||'这一点最容易被忽略',sfx:'逐条弹出音效'},
+    {n:6,dur:'45-55s',jingbie:'竖屏 9:16',shot:'近景收束',screen:'三点回顾字卡+博主总结',voice:'记住这三点就够了',sfx:'BGM 渐强'},
+    {n:7,dur:'55-63s',jingbie:'竖屏 9:16',shot:'真人出镜',screen:'提问+评论区引导动画',voice:'你还有什么问题？评论区告诉我',sfx:'轻快收尾'},
+    {n:8,dur:'63-68s',jingbie:'竖屏 9:16',shot:'结尾字卡',screen:'关注引导+下期预告',voice:'关注我，下期讲更多干货',sfx:'品牌结束音'}
+  ];
+}
+function renderS3Result(){
+  var title=chosenTitle(),topic=chosenTopic(),views=chosenViews();
+  var userText=$('#s3-usertext').value;
+  var script=buildScript(title,topic,views);
+  var draft=buildDraft(title,topic,views,userText);
+  state.s3={title:title,topic:topic,views:views,script:script,draft:draft,polished:null,extra:null,extraType:''};
+  var h='';
+  h+='<div class="card"><h3>🎬 文字脚本 <span class="tag">按镜头拆解</span> <button class="btn-mini" style="margin-left:auto" id="cp-script">复制脚本</button></h3><div class="tbl-wrap"><table class="tb"><thead><tr><th>镜头</th><th>环节</th><th>时长</th><th>画面</th><th>台词/口播</th><th>拍摄提示</th></tr></thead><tbody>';
+  script.forEach(function(r){
+    h+='<tr><td class="script-row-num">'+r.n+'</td><td>'+esc(r.scene)+'</td><td style="white-space:nowrap">'+esc(r.dur)+'</td><td>'+esc(r.shot)+'</td><td>'+esc(r.line)+'</td><td class="hint">'+esc(r.tip)+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  h+='<div class="card"><h3>📄 文案稿件 <span class="tag">'+(draft.mode==='rewrite'?'基于你的文案重构':'自动生成')+'</span> <button class="btn-mini" style="margin-left:auto" id="cp-draft">复制稿件</button></h3>';
+  h+='<div class="output-box" id="draft-box">'+draft.paras.map(function(p){return esc(p)}).join('<br><br>')+'</div>';
+  h+='<div class="list-toolbar" style="margin-top:12px"><button class="btn-ghost" id="btn-polish">✨ 一键润色优化</button><span class="hint" style="align-self:center">优化逻辑结构、拆分长句、口语化表达</span></div>';
+  h+='<div id="polish-zone"></div></div>';
+  h+='<div class="card"><h3>🎨 衍生输出：配图提示词 / 脚本分镜</h3>';
+  h+='<div class="radio-row"><label class="radio-pill on" id="rp-img"><input type="radio" name="extra" value="img" checked> 🖼️ 配图提示词</label><label class="radio-pill" id="rp-sb"><input type="radio" name="extra" value="sb"> 🎞️ 脚本分镜</label></div>';
+  h+='<div style="text-align:center"><button class="btn-ghost" id="btn-extra">生成所选衍生输出</button></div>';
+  h+='<div id="extra-zone"></div></div>';
+  $('#s3-result').innerHTML=h;
+  $('#cp-script').onclick=function(){copyText(script.map(function(r){return '镜头'+r.n+'｜'+r.scene+'（'+r.dur+'）\n画面：'+r.shot+'\n台词：'+r.line+'\n提示：'+r.tip}).join('\n\n'),'已复制完整脚本')};
+  $('#cp-draft').onclick=function(){copyText(currentDraftText(),'已复制文案稿件')};
+  $('#btn-polish').onclick=function(){
+    var src=currentDraftText();
+    var res=polishText(src);
+    state.s3.polished=res.text;
+    $('#polish-zone').innerHTML='<div class="section-title">润色后版本</div><div class="output-box" style="border-color:#C7F0DE;background:#F7FDF9">'+esc(res.text).replace(/\n+/g,'<br><br>')+'</div><div class="polish-note"><b>本次优化点：</b><br>· '+res.notes.map(esc).join('<br>· ')+'</div><div class="copy-all-row"><button class="btn-mini green" id="cp-polish">复制润色版</button></div>';
+    $('#cp-polish').onclick=function(){copyText(state.s3.polished,'已复制润色版')};
+    toast('润色完成');
+  };
+  $$('.radio-pill input').forEach(function(r){r.onchange=function(){
+    $('#rp-img').classList.toggle('on',r.value==='img'&&r.checked);
+    $('#rp-sb').classList.toggle('on',r.value==='sb'&&r.checked);
+  }});
+  $('#btn-extra').onclick=function(){
+    var type=document.querySelector('input[name=extra]:checked').value;
+    var zone=$('#extra-zone');
+    if(type==='img'){
+      var prompts=buildImagePrompts(title,topic);
+      state.s3.extra=prompts;state.s3.extraType='img';
+      var x='<div class="section-title">配图提示词（共 '+prompts.length+' 张）</div>';
+      prompts.forEach(function(pp){
+        x+='<div class="style-block"><span class="st-name">'+esc(pp.role)+'</span><div class="txt" style="font-size:13.5px">'+esc(pp.p)+'</div></div>';
+      });
+      x+='<div class="copy-all-row"><button class="btn-mini" id="cp-extra">复制全部提示词</button></div>';
+      zone.innerHTML=x;
+      $('#cp-extra').onclick=function(){copyText(prompts.map(function(pp){return '【'+pp.role+'】'+pp.p}).join('\n\n'),'已复制全部提示词')};
+    }else{
+      var sb=buildStoryboard(title,topic,views);
+      state.s3.extra=sb;state.s3.extraType='sb';
+      var y='<div class="section-title">脚本分镜表（共 '+sb.length+' 个镜头）</div><div class="tbl-wrap"><table class="tb"><thead><tr><th>镜头</th><th>时长</th><th>景别</th><th>运镜</th><th>画面内容</th><th>台词/字幕</th><th>音效/BGM</th></tr></thead><tbody>';
+      sb.forEach(function(r){y+='<tr><td class="script-row-num">'+r.n+'</td><td style="white-space:nowrap">'+esc(r.dur)+'</td><td>'+esc(r.jingbie)+'</td><td>'+esc(r.shot)+'</td><td>'+esc(r.screen)+'</td><td>'+esc(r.voice)+'</td><td>'+esc(r.sfx)+'</td></tr>'});
+      y+='</tbody></table></div><div class="copy-all-row"><button class="btn-mini" id="cp-extra">复制分镜表</button></div>';
+      zone.innerHTML=y;
+      $('#cp-extra').onclick=function(){copyText(sb.map(function(r){return '镜头'+r.n+'（'+r.dur+'，'+r.shot+'）：'+r.screen+'｜台词：'+r.voice+'｜音效：'+r.sfx}).join('\n'),'已复制分镜表')};
+    }
+    toast('已生成'+(type==='img'?'配图提示词':'脚本分镜'));
+  };
+}
+function currentDraftText(){
+  if(state.s3.polished)return state.s3.polished;
+  return state.s3.draft.paras.join('\n\n');
+}
+
+/* ================= 第四步：多平台发布 ================= */
+var PLATFORMS=[
+ {id:'douyin',name:'抖音',icon:'🎵',type:'短视频',limit:20,limitNote:'建议 20 字内',tone:'快节奏、强钩子、前 3 秒定生死',algo:'流量池推荐，完播率与互动率驱动',metric:'完播率、点赞率',times:['7:00-9:00','12:00-14:00','19:00-21:00'],peak:'19:00-21:00 全天流量峰值',tips:'标题埋冲突点或悬念，封面大字突出利益点'},
+ {id:'xiaohongshu',name:'小红书',icon:'📕',type:'图文/短视频',limit:20,limitNote:'标题上限 20 字',tone:'真实分享、种草感、姐妹式口吻',algo:'搜索+推荐双驱动，收藏权重高',metric:'收藏率、搜索排名',times:['7:00-9:00','11:30-13:30','21:00-23:00'],peak:'21:00-23:00 睡前种草高峰',tips:'标题 20 字内带关键词，首图决定点击，正文多用表情符号分段'},
+ {id:'gzh',name:'公众号',icon:'💬',type:'长图文',limit:64,limitNote:'标题上限 64 字',tone:'深度阅读、观点输出、结构化表达',algo:'社交推荐+订阅信息流，分享在看驱动',metric:'打开率、在看/分享',times:['7:30-8:30','12:15-13:00','18:00-19:30'],peak:'7:30-8:30 通勤深读时段',tips:'标题信息量要足，摘要引导打开，文末设计在看引导'},
+ {id:'sph',name:'视频号',icon:'📹',type:'短视频/直播',limit:30,limitNote:'描述建议 30 字内',tone:'真实感、信任感、适合知识与人设内容',algo:'社交推荐+算法推荐，私域撬动公域',metric:'转发率、社交推荐量',times:['12:00-13:00','19:00-21:00','21:00-22:30'],peak:'19:00-22:00 晚间家庭场景',tips:'引导转发给家人朋友，绑定公众号沉淀粉丝'},
+ {id:'kuaishou',name:'快手',icon:'🎬',type:'短视频',limit:25,limitNote:'建议 25 字内',tone:'接地气、真实生活、老铁式互动',algo:'普惠流量+粉丝页，粉丝粘性高',metric:'粉丝互动率、评论',times:['7:00-9:00','12:30-13:30','18:00-20:00'],peak:'18:00-20:00 下班互动高峰',tips:'多回复评论维护老铁关系，周末晚间娱乐内容加成大'},
+ {id:'bilibili',name:'B站',icon:'📺',type:'中长视频',limit:25,limitNote:'建议 15-25 字',tone:'有梗有料、干货密度、社区感',algo:'推荐+搜索，一键三连权重高',metric:'三连率、完播率',times:['12:00-14:00','17:00-19:00','20:00-22:00'],peak:'20:00-22:00 晚间深度观看',tips:'标题含精准关键词利于搜索，封面大字提炼核心亮点'},
+ {id:'zhihu',name:'知乎',icon:'❓',type:'图文问答',limit:40,limitNote:'标题建议 40 字内',tone:'专业理性、逻辑论证、数据支撑',algo:'问题流量池+搜索长尾，赞同排序',metric:'赞同数、收藏数',times:['12:00-14:00','21:00-23:00'],peak:'21:00-23:00 夜间深度阅读',tips:'回答高热度问题借势引流，开头先给结论'},
+ {id:'weibo',name:'微博',icon:'🔥',type:'图文/话题',limit:140,limitNote:'正文 140 字内展示最佳',tone:'热点敏感、话题性、轻松短平快',algo:'热点流量+关注流，话题词驱动',metric:'转发量、话题阅读',times:['8:00-10:00','12:00-14:00','21:00-23:00'],peak:'12:00-14:00 午休刷热点',tips:'带 2-3 个相关话题词，蹭热点要快'}
+];
+function renderPlatGrid(){
+  var h='';
+  PLATFORMS.forEach(function(p){
+    h+='<div class="plat-pick'+(state.platforms.indexOf(p.id)>=0?' on':'')+'" data-p="'+p.id+'"><div class="pi">'+p.icon+'</div><div class="pn">'+p.name+'</div><div class="pd">'+p.type+'</div></div>';
+  });
+  $('#plat-grid').innerHTML=h;
+  $$('.plat-pick').forEach(function(el){
+    el.onclick=function(){
+      var id=el.getAttribute('data-p');
+      var i=state.platforms.indexOf(id);
+      if(i>=0)state.platforms.splice(i,1);else state.platforms.push(id);
+      el.classList.toggle('on');
+      renderS4Result();
+    };
+  });
+}
+function adaptTitleFor(p){
+  var base=chosenTitle();
+  if(p.id==='xiaohongshu'){
+    var t=base.length>20?base.slice(0,19)+'…':base;
+    return t+' ✨';
+  }
+  if(p.id==='douyin')return base.length>20?base.slice(0,19)+'…':base;
+  if(p.id==='zhihu')return '关于「'+state.trackName+'」：'+base;
+  if(p.id==='weibo')return '#'+state.trackName+'# '+base;
+  if(p.id==='gzh')return base+'（附实操清单）';
+  return base;
+}
+function topicsFor(p){
+  var t=state.trackName,d=state.track.d;
+  var common=['#'+t,'#'+d.topics[0].replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g,''),'#'+d.topics[1].replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g,'')];
+  var extra={douyin:'#干货分享 #涨知识',xiaohongshu:'#真实分享 #好物日常',gzh:'#深度好文',sph:'#经验分享',kuaishou:'#记录真实生活',bilibili:'#教程 #干货',zhihu:'#经验分享 #成长',weibo:'#热门话题#'};
+  return common.concat((extra[p.id]||'').split(' ').filter(Boolean)).slice(0,5);
+}
+function renderS4Result(){
+  var zone=$('#s4-result');
+  if(state.platforms.length===0){zone.innerHTML='<div class="card"><div class="empty"><div class="big">🚀</div>请先勾选至少一个发布平台，即可生成差异对比、定制标题与发布排期</div></div>';return}
+  var sel=PLATFORMS.filter(function(p){return state.platforms.indexOf(p.id)>=0});
+  var h='';
+  h+='<div class="card"><h3>🧭 平台差异梳理 <span class="tag">'+sel.length+' 个平台</span></h3><div class="tbl-wrap"><table class="tb"><thead><tr><th>平台</th><th>内容形式</th><th>标题要求</th><th>流量机制</th><th>核心指标</th><th>内容调性</th></tr></thead><tbody>';
+  sel.forEach(function(p){
+    h+='<tr><td style="white-space:nowrap;font-weight:700">'+p.icon+' '+p.name+'</td><td>'+p.type+'</td><td>'+p.limitNote+'</td><td>'+p.algo+'</td><td>'+p.metric+'</td><td>'+p.tone+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  h+='<div class="card"><h3>🎯 分平台发布方案 <button class="btn-mini" style="margin-left:auto" id="cp-s4">复制全部方案</button></h3><div class="desc">结合各平台调性与规则，为你的内容定制的标题、话题与发布时间：</div>';
+  sel.forEach(function(p){
+    var at=adaptTitleFor(p);
+    h+='<div class="plat-card"><div class="ph">'+p.icon+' '+p.name+' <span class="badge">'+p.type+'</span><span class="badge">标题'+at.length+'字/'+p.limitNote+'</span></div>';
+    h+='<div class="kv"><span class="k">定制标题</span><span class="v"><b>'+esc(at)+'</b></span></div>';
+    h+='<div class="kv"><span class="k">推荐话题</span><span class="v">'+topicsFor(p).map(function(x){return '<span class="chip kw" style="margin:2px 4px 2px 0;font-size:12px">'+esc(x)+'</span>'}).join('')+'</span></div>';
+    h+='<div class="kv"><span class="k">发布时间</span><span class="v">推荐 '+p.times.map(esc).join(' / ')+'；<b style="color:var(--pri-d)">'+esc(p.peak)+'</b></span></div>';
+    h+='<div class="kv"><span class="k">运营要点</span><span class="v hint">'+esc(p.tips)+'</span></div>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+=buildSchedule(sel);
+  zone.innerHTML=h;
+  $('#cp-s4').onclick=function(){
+    var txt=sel.map(function(p){return '【'+p.name+'】\n标题：'+adaptTitleFor(p)+'\n话题：'+topicsFor(p).join(' ')+'\n发布时间：'+p.times.join(' / ')+'\n要点：'+p.tips}).join('\n\n');
+    copyText(txt,'已复制全部平台方案');
+  };
+  $('#cp-schedule').onclick=function(){copyText(scheduleText(sel),'已复制发布排期')};
+}
+function buildSchedule(sel){
+  var days=['周一','周二','周三','周四','周五','周六','周日'];
+  var s2=state.s2;
+  var topicPool=[];
+  if(s2){state.sel.topics.forEach(function(i){if(s2.topics[i])topicPool.push(s2.topics[i].txt)})}
+  if(!topicPool.length&&s2)topicPool=s2.topics.slice(0,6).map(function(x){return x.txt});
+  if(!topicPool.length)topicPool=[state.trackName+'入门指南',state.trackName+'避坑经验',state.trackName+'好物推荐'];
+  var slots={douyin:['12:30','19:30'],xiaohongshu:['12:00','21:30'],gzh:['07:45'],sph:['20:00'],kuaishou:['12:40','18:30'],bilibili:['18:00','20:30'],zhihu:['21:30'],weibo:['12:20']};
+  var rows=[],ti=0;
+  sel.forEach(function(p){
+    var times=slots[p.id]||['19:00'];
+    var cnt=Math.min(3,Math.max(2,times.length));
+    var startDay=Math.floor(Math.random()*3);
+    for(var k=0;k<cnt;k++){
+      rows.push({day:(startDay+k*2)%7,dayName:days[(startDay+k*2)%7],time:times[k%times.length],plat:p,topic:topicPool[ti%topicPool.length]});
+      ti++;
+    }
+  });
+  rows.sort(function(a,b){return a.day-b.day||a.time.localeCompare(b.time)});
+  var h='<div class="card"><h3>🗓️ 发布排期建议 <span class="tag">未来一周</span> <button class="btn-mini" style="margin-left:auto" id="cp-schedule">复制排期</button></h3>';
+  h+='<div class="desc">按各平台黄金时段与内容节奏排布；同一内容跨平台分发时，建议间隔 4 小时以上并微调标题，避免被判重复：</div>';
+  h+='<div class="tbl-wrap"><table class="tb"><thead><tr><th>星期</th><th>时间</th><th>平台</th><th>建议主题</th><th>形式建议</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr><td style="font-weight:700">'+r.dayName+'</td><td>'+r.time+'</td><td style="white-space:nowrap">'+r.plat.icon+' '+r.plat.name+'</td><td>'+esc(r.topic)+'</td><td class="hint">'+r.plat.type+'，'+r.plat.tips.split('，')[0]+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  return h;
+}
+function scheduleText(sel){
+  return '发布排期建议（'+sel.map(function(p){return p.name}).join('、')+'）：请参照工具台内排期表执行，核心原则：固定 2-3 个时段稳定更新，晚间黄金档放主力内容，周末安排互动型内容。';
+}
+
+/* ================= 第五步：数据复盘与优化 ================= */
+var DEFAULT_RECS=[
+ {name:'示例：'+ '10 分钟快手菜合集',link:'https://example.com/video/001',v:52300,like:3210,cm:286,share:421,fav:1876,fans:208},
+ {name:'示例：新手避坑指南',link:'https://example.com/video/002',v:31800,like:1560,cm:98,share:150,fav:964,fans:86},
+ {name:'示例：我的一个月成长复盘',link:'https://example.com/video/003',v:8900,like:620,cm:74,share:45,fav:302,fans:51}
+];
+var DEFAULT_COMMENTS='太实用了，已经照着做了一周，真的有效！\n干货满满，收藏了，博主更新好快\n讲得好细，比我看过的其他教程都清楚\n标题党，内容和标题关系不大\n节奏有点拖，中间差点看不下去\n求出一期进阶版！蹲一个\n这个观点不太认同，有点片面\n终于有人把这个讲明白了，果断关注\n背景音乐有点吵，下次注意下\n第三点真的戳中我了，谢谢博主';
+var recs=[];
+function renderRecs(){
+  var box=$('#rec-rows');box.innerHTML='';
+  recs.forEach(function(r,i){
+    var row=document.createElement('div');row.className='rec-row';
+    row.innerHTML='<input data-f="name" data-i="'+i+'" value="'+esc(r.name)+'" placeholder="内容名称">'
+      +'<input data-f="link" data-i="'+i+'" value="'+esc(r.link)+'" placeholder="https://...">'
+      +'<input data-f="v" data-i="'+i+'" value="'+r.v+'" placeholder="播放/阅读">'
+      +'<input data-f="like" data-i="'+i+'" value="'+r.like+'" placeholder="点赞">'
+      +'<input data-f="cm" data-i="'+i+'" value="'+r.cm+'" placeholder="评论">'
+      +'<input data-f="share" data-i="'+i+'" value="'+r.share+'" placeholder="转发">'
+      +'<input data-f="fav" data-i="'+i+'" value="'+r.fav+'" placeholder="收藏">'
+      +'<input data-f="fans" data-i="'+i+'" value="'+r.fans+'" placeholder="涨粉">'
+      +'<button class="rm" data-i="'+i+'">×</button>';
+    box.appendChild(row);
+  });
+  $$('#rec-rows input').forEach(function(inp){
+    inp.oninput=function(){
+      var i=Number(inp.getAttribute('data-i')),f=inp.getAttribute('data-f');
+      recs[i][f]=(f==='name'||f==='link')?inp.value:Number(inp.value)||0;
+    };
+  });
+  $$('#rec-rows .rm').forEach(function(b){
+    b.onclick=function(){
+      if(recs.length<=1){toast('至少保留一条数据');return}
+      recs.splice(Number(b.getAttribute('data-i')),1);renderRecs();
+    };
+  });
+}
+function sentiment(line){
+  var pos=['喜欢','太实用','实用','棒','牛','学到','详细','干货','收藏','推荐','爱了','支持','讲得好','通透','关注','涨知识','厉害','真实','用心','戳中','谢谢','感谢','明白','果断','好细','有效'];
+  var neg=['差','无聊','标题党','误导','看不懂','水','广告','恰饭','抄袭','跑题','太长','短','假','尬','胡说','不认同','吵','拖','失望','一般'];
+  var p=0,n=0;
+  pos.forEach(function(w){if(line.indexOf(w)>=0)p++});
+  neg.forEach(function(w){if(line.indexOf(w)>=0)n++});
+  if(p>n)return 'pos';if(n>p)return 'neg';return 'mid';
+}
+function drawBarChart(cv,labels,series){
+  var c=setupCanvas(cv),ctx=c.ctx,w=c.w,h=c.h;
+  var padL=44,padB=34,padT=14,padR=10;
+  var max=0;series.forEach(function(s){s.data.forEach(function(v){if(v>max)max=v})});
+  max=max*1.15||1;
+  ctx.font='11px sans-serif';ctx.fillStyle='#9AA0B8';ctx.strokeStyle='#EEF0F7';
+  for(var g=0;g<=4;g++){
+    var y=padT+(h-padT-padB)*g/4;
+    ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+    ctx.textAlign='right';ctx.fillText(fmt(Math.round(max*(4-g)/4)),padL-6,y+4);
+  }
+  var gw=(w-padL-padR)/labels.length;
+  var bw=Math.min(26,(gw-14)/series.length);
+  labels.forEach(function(lb,i){
+    var cx=padL+gw*i+gw/2;
+    series.forEach(function(s,si){
+      var v=s.data[i];var bh=(h-padT-padB)*v/max;
+      var x=cx-(bw*series.length+4*(series.length-1))/2+si*(bw+4);
+      ctx.fillStyle=s.color;
+      roundRect(ctx,x,h-padB-bh,bw,Math.max(bh,1),4);ctx.fill();
+    });
+    ctx.fillStyle='#9AA0B8';ctx.textAlign='center';
+    ctx.fillText(lb.length>6?lb.slice(0,6)+'…':lb,cx,h-padB+16);
+  });
+  drawLegend(ctx,series.map(function(s){return{n:s.name,color:s.color}}),w);
+}
+function drawDonut(cv,items){
+  var c=setupCanvas(cv),ctx=c.ctx,w=c.w,h=c.h;
+  var total=items.reduce(function(a,b){return a+b.v},0)||1;
+  var cx=w*0.32,cy=h/2,r=Math.min(h*0.36,w*0.22);
+  var a=-Math.PI/2;
+  items.forEach(function(it){
+    var a2=a+it.v/total*Math.PI*2;
+    ctx.beginPath();ctx.arc(cx,cy,r,a,a2);ctx.strokeStyle=it.color;ctx.lineWidth=26;ctx.stroke();
+    a=a2;
+  });
+  ctx.fillStyle='#1E2233';ctx.font='700 16px sans-serif';ctx.textAlign='center';ctx.fillText(fmt(total),cx,cy);
+  ctx.font='11px sans-serif';ctx.fillStyle='#9AA0B8';ctx.fillText('总互动',cx,cy+16);
+  var lx=w*0.6,ly=cy-items.length*12;
+  items.forEach(function(it,i){
+    ctx.fillStyle=it.color;ctx.fillRect(lx,ly+i*24,10,10);
+    ctx.fillStyle='#5A607A';ctx.textAlign='left';ctx.font='12px sans-serif';
+    ctx.fillText(it.name+'  '+fmt(it.v)+'（'+Math.round(it.v/total*100)+'%）',lx+16,ly+i*24+9);
+  });
+}
+function drawRadar(cv,labels,vals){
+  var c=setupCanvas(cv),ctx=c.ctx,w=c.w,h=c.h;
+  var cx=w/2,cy=h/2+6,r=Math.min(w,h)*0.34,n=labels.length;
+  ctx.strokeStyle='#E4E6F2';ctx.fillStyle='#9AA0B8';ctx.font='11px sans-serif';
+  for(var ring=1;ring<=4;ring++){
+    ctx.beginPath();
+    for(var i=0;i<=n;i++){
+      var ang=-Math.PI/2+i*2*Math.PI/n;
+      var rr=r*ring/4;
+      var x=cx+Math.cos(ang)*rr,y=cy+Math.sin(ang)*rr;
+      if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  for(var i2=0;i2<n;i2++){
+    var ang2=-Math.PI/2+i2*2*Math.PI/n;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang2)*r,cy+Math.sin(ang2)*r);ctx.stroke();
+    ctx.fillStyle='#5A607A';ctx.textAlign='center';
+    ctx.fillText(labels[i2],cx+Math.cos(ang2)*(r+16),cy+Math.sin(ang2)*(r+16)+4);
+  }
+  ctx.beginPath();
+  vals.forEach(function(v,i){
+    var ang=-Math.PI/2+i*2*Math.PI/n;
+    var rr=r*Math.min(v,100)/100;
+    var x=cx+Math.cos(ang)*rr,y=cy+Math.sin(ang)*rr;
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.closePath();ctx.fillStyle='rgba(99,102,241,.22)';ctx.fill();
+  ctx.strokeStyle='#6366F1';ctx.lineWidth=2;ctx.stroke();
+}
+function drawHBar(cv,items){
+  var c=setupCanvas(cv),ctx=c.ctx,w=c.w,h=c.h;
+  var padL=70,padR=44,rowH=Math.min(38,(h-10)/items.length);
+  var max=Math.max.apply(null,items.map(function(x){return x.v}))||1;
+  items.forEach(function(it,i){
+    var y=8+i*rowH;
+    ctx.fillStyle='#5A607A';ctx.font='12px sans-serif';ctx.textAlign='right';
+    ctx.fillText(it.name,padL-8,y+rowH/2+4);
+    ctx.fillStyle='#EEF0F7';roundRect(ctx,padL,y+rowH/2-7,w-padL-padR,14,7);ctx.fill();
+    var bw=(w-padL-padR)*it.v/max;
+    ctx.fillStyle=it.color;roundRect(ctx,padL,y+rowH/2-7,Math.max(bw,6),14,7);ctx.fill();
+    ctx.fillStyle='#1E2233';ctx.textAlign='left';ctx.fillText(it.v+' 条',padL+bw+8,y+rowH/2+4);
+  });
+}
+function roundRect(ctx,x,y,w2,h2,r){
+  r=Math.min(r,w2/2,h2/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w2,y,x+w2,y+h2,r);ctx.arcTo(x+w2,y+h2,x,y+h2,r);ctx.arcTo(x,y+h2,x,y,r);ctx.arcTo(x,y,x+w2,y,r);ctx.closePath();
+}
+function setupCanvas(cv){
+  var dpr=window.devicePixelRatio||1;
+  var w=cv.clientWidth||320,hh=cv.clientHeight||230;
+  cv.width=w*dpr;cv.height=hh*dpr;
+  var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);
+  return {ctx:ctx,w:w,h:hh};
+}
+function drawLegend(ctx,items,w){
+  var x=10;items.forEach(function(it){
+    ctx.fillStyle=it.color;ctx.fillRect(x,4,10,10);
+    ctx.fillStyle='#5A607A';ctx.font='11px sans-serif';ctx.textAlign='left';
+    ctx.fillText(it.name,x+14,13);
+    x+=ctx.measureText(it.name).width+36;
+  });
+}
+function buildReport(){
+  if(recs.length===0){toast('请先填写至少一条内容数据');return}
+  var tot={v:0,like:0,cm:0,share:0,fav:0,fans:0};
+  recs.forEach(function(r){['v','like','cm','share','fav','fans'].forEach(function(k){tot[k]+=Number(r[k])||0})});
+  var inter=tot.like+tot.cm+tot.share+tot.fav;
+  var interRate=tot.v?inter/tot.v:0;
+  var likeRate=tot.v?tot.like/tot.v:0;
+  var cmRate=tot.v?tot.cm/tot.v:0;
+  var favRate=tot.v?tot.fav/tot.v:0;
+  var shareRate=tot.v?tot.share/tot.v:0;
+  var fansRate=tot.v?tot.fans/tot.v:0;
+  var best=null;
+  recs.forEach(function(r){
+    var rv=r.v?(r.like+r.cm+r.share+r.fav)/r.v:0;
+    if(!best||rv>best.rate)best={r:r,rate:rv};
+  });
+  var comments=$('#s5-comments').value.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+  var senti={pos:[],neg:[],mid:[]};
+  comments.forEach(function(c){senti[sentiment(c)].push(c)});
+  var scores=[
+    Math.min(100,Math.round(tot.v/(recs.length*15000)*100)),
+    Math.min(100,Math.round(likeRate*1200)),
+    Math.min(100,Math.round(cmRate*8000)),
+    Math.min(100,Math.round(favRate*1800)),
+    Math.min(100,Math.round(fansRate*12000))
+  ];
+  var issues=[],goods=[];
+  if(interRate<0.02)issues.push({ic:'⚠️',t:'整体互动率 '+(interRate*100).toFixed(1)+'%，低于 2% 的及格线：内容吸引力或互动引导不足，建议在开头 3 秒强化钩子，并在结尾明确提问引导评论。'});
+  else if(interRate>=0.05)goods.push({ic:'🌟',t:'整体互动率 '+(interRate*100).toFixed(1)+'%，表现优秀：内容方向正确，建议加大该方向的产出频率，乘胜追击。'});
+  else goods.push({ic:'✅',t:'整体互动率 '+(interRate*100).toFixed(1)+'%，处于健康区间，可继续优化细节冲击更高水平。'});
+  if(tot.fav>0&&tot.like>0&&tot.fav/tot.like>0.45)goods.push({ic:'📌',t:'收藏/点赞比 '+(tot.fav/tot.like).toFixed(2)+'，干货属性强：用户愿意「存起来以后看」，适合做成系列合集并置顶引导。'});
+  if(cmRate<0.003&&tot.v>5000)issues.push({ic:'💬',t:'评论率仅 '+(cmRate*100).toFixed(2)+'%，互动氛围偏弱：建议在内容中预埋 1-2 个有讨论空间的问题，并积极回复前排评论。'});
+  if(fansRate<0.004&&tot.v>5000)issues.push({ic:'🧲',t:'涨粉转化率 '+(fansRate*100).toFixed(2)+'%，路人转粉效率偏低：内容「有用」但账号「记忆点」不足，建议强化人设口头禅、固定栏目与结尾关注引导。'});
+  if(shareRate<0.003&&tot.v>5000)issues.push({ic:'🔁',t:'转发率 '+(shareRate*100).toFixed(2)+'%，社交传播属性弱：建议增加「替用户表达观点」的金句或实用清单，给用户转发的理由。'});
+  if(senti.neg.length>=2)issues.push({ic:'🧐',t:'评论中出现 '+senti.neg.length+' 条负面反馈，涉及内容质量与预期管理：详见下方评论分析，建议针对性回应并调整。'});
+  if(best)goods.push({ic:'🏆',t:'最佳内容：《'+best.r.name+'》，互动率 '+(best.rate*100).toFixed(1)+'%：建议复盘其选题、标题与封面，提炼可复制的成功要素并批量延展。'});
+  var sugg=[
+    '标题 A/B 测试：同一选题准备 2 个标题风格（数字式 vs 悬念式），小范围测试后主推表现好的方向。',
+    '封面统一化：沿用最佳内容的封面模板，形成账号视觉记忆，提升主页点击率。',
+    '发布时间校准：参照第四步排期，把主力内容固定在黄金时段发布，连续两周观察数据变化。',
+    '评论区运营：发布后 1 小时内回复前 20 条评论，主动抛出话题，拉高评论权重。',
+    '系列化深耕：把「'+(best?best.r.name:'表现最好的内容')+'」所在方向做成固定栏目，每周至少 1 更，沉淀粉丝预期。'
+  ];
+  var h='';
+  h+='<div class="card"><h3>📈 数据分析报告</h3>';
+  h+='<div class="metric-grid">';
+  h+=metric('总播放/阅读',fmt(tot.v),recs.length+' 条内容累计');
+  h+=metric('整体互动率',(interRate*100).toFixed(1)+'%',interRate>=0.05?'优秀':(interRate>=0.02?'健康':'待提升'));
+  h+=metric('点赞率',(likeRate*100).toFixed(1)+'%','内容吸引力指标');
+  h+=metric('收藏率',(favRate*100).toFixed(1)+'%','干货价值指标');
+  h+=metric('评论率',(cmRate*100).toFixed(2)+'%','互动氛围指标');
+  h+=metric('转发率',(shareRate*100).toFixed(2)+'%','社交传播指标');
+  h+=metric('涨粉转化',(fansRate*100).toFixed(2)+'%','路人转粉效率');
+  h+=metric('最佳内容',best?((best.rate*100).toFixed(1)+'%'):'-','互动率最高');
+  h+='</div>';
+  h+='<div class="chart-grid">';
+  h+='<div class="chart-box"><h4>各内容播放量与互动量对比</h4><canvas id="cv-bar"></canvas></div>';
+  h+='<div class="chart-box"><h4>互动构成分析</h4><canvas id="cv-donut"></canvas></div>';
+  h+='<div class="chart-box"><h4>账号能力五维雷达（参考）</h4><canvas id="cv-radar"></canvas></div>';
+  h+='<div class="chart-box"><h4>评论情感分布（共 '+comments.length+' 条）</h4><canvas id="cv-sent"></canvas></div>';
+  h+='</div></div>';
+  h+='<div class="card"><h3>🗣️ 用户评论与反馈分析</h3>';
+  if(comments.length===0){h+='<div class="empty"><div class="big">💬</div>暂未填写评论，粘贴评论后可做情感分析</div>'}
+  else{
+    h+='<div class="desc">正面 '+(senti.pos.length)+' 条 · 中性 '+(senti.mid.length)+' 条 · 负面 '+(senti.neg.length)+' 条'+(senti.neg.length?'。负面反馈关键词提示：内容预期管理、节奏控制。':'，整体口碑良好。')+'</div>';
+    var shown=senti.neg.slice(0,3).concat(senti.pos.slice(0,3)).concat(senti.mid.slice(0,2));
+    shown.forEach(function(c){
+      var st=sentiment(c);
+      h+='<div class="sent-line"><span class="st '+st+'">'+(st==='pos'?'正面':(st==='neg'?'负面':'中性'))+'</span><span>'+esc(c)+'</span></div>';
+    });
+    if(comments.length>shown.length)h+='<div class="hint">仅展示前 '+shown.length+' 条，共分析 '+comments.length+' 条。</div>';
+  }
+  h+='</div>';
+  h+='<div class="card"><h3>🔍 问题诊断与改进方向</h3>';
+  if(issues.length===0)issues.push({ic:'✅',t:'未发现明显短板，继续保持当前节奏。'});
+  issues.forEach(function(x){h+='<div class="issue-item"><span class="ic">'+x.ic+'</span><span>'+esc(x.t)+'</span></div>'});
+  goods.forEach(function(x){h+='<div class="issue-item good"><span class="ic">'+x.ic+'</span><span>'+esc(x.t)+'</span></div>'});
+  h+='</div>';
+  h+='<div class="card"><h3>🛠️ 内容优化建议 <button class="btn-mini" style="margin-left:auto" id="cp-report">复制完整报告</button></h3>';
+  sugg.forEach(function(s,i){h+='<div class="sugg-item"><span class="no">'+(i+1)+'</span><span>'+esc(s)+'</span></div>'});
+  h+='</div>';
+  $('#s5-result').innerHTML=h;
+  requestAnimationFrame(function(){
+    drawBarChart($('#cv-bar'),recs.map(function(r){return r.name.slice(0,8)}),[
+      {name:'播放/阅读',color:'#6366F1',data:recs.map(function(r){return r.v})},
+      {name:'互动总量',color:'#F59E0B',data:recs.map(function(r){return r.like+r.cm+r.share+r.fav})}
+    ]);
+    drawDonut($('#cv-donut'),[
+      {name:'点赞',v:tot.like,color:'#6366F1'},
+      {name:'收藏',v:tot.fav,color:'#10B981'},
+      {name:'评论',v:tot.cm,color:'#F59E0B'},
+      {name:'转发',v:tot.share,color:'#EF4444'}
+    ]);
+    drawRadar($('#cv-radar'),['传播力','吸引力','共鸣度','收藏价值','转粉效率'],scores);
+    drawHBar($('#cv-sent'),[
+      {name:'正面评论',v:senti.pos.length,color:'#10B981'},
+      {name:'中性评论',v:senti.mid.length,color:'#94A3B8'},
+      {name:'负面评论',v:senti.neg.length,color:'#EF4444'}
+    ]);
+  });
+  $('#cp-report').onclick=function(){
+    var txt='【数据复盘报告】\n总播放/阅读：'+tot.v+'\n整体互动率：'+(interRate*100).toFixed(1)+'%\n点赞率：'+(likeRate*100).toFixed(1)+'%｜评论率：'+(cmRate*100).toFixed(2)+'%｜转发率：'+(shareRate*100).toFixed(2)+'%｜收藏率：'+(favRate*100).toFixed(1)+'%\n涨粉转化：'+(fansRate*100).toFixed(2)+'%\n最佳内容：'+(best?best.r.name+'（互动率'+(best.rate*100).toFixed(1)+'%）':'-')+'\n\n【问题诊断】\n'+issues.concat(goods).map(function(x){return '· '+x.t}).join('\n')+'\n\n【优化建议】\n'+sugg.map(function(s,i){return (i+1)+'. '+s}).join('\n');
+    copyText(txt,'已复制完整报告');
+  };
+  toast('复盘报告已生成');
+}
+function metric(k,v,s){return '<div class="metric"><div class="mk">'+k+'</div><div class="mv">'+v+'</div><div class="ms">'+s+'</div></div>'}
+
+/* ================= 步骤导航 ================= */
+function renderStepper(){
+  $$('.st-item').forEach(function(el){
+    var n=Number(el.getAttribute('data-step'));
+    el.classList.remove('active','done','locked');
+    if(n===cur)el.classList.add('active');
+    if(n<cur)el.classList.add('done');
+    if(n>unlocked)el.classList.add('locked');
+    var num=el.querySelector('.num');
+    num.textContent=(n<cur)?'✓':n;
+  });
+}
+function goto(n){
+  if(n>unlocked){toast('请先完成前面的步骤');return}
+  if(n>=2&&!state.track){toast('请先在第一步搜索赛道');return}
+  cur=n;
+  $$('.step').forEach(function(s){s.classList.remove('active')});
+  $('#step-'+n).classList.add('active');
+  renderStepper();
+  onEnter(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function onEnter(n){
+  if(n===2){$('#s2-track').textContent='当前赛道：'+state.trackName;if(!state.s2)renderS2();else renderS2()}
+  if(n===3)renderS3Chips();
+  if(n===4)renderS4Result();
+}
+function next(){
+  if(cur===1&&!state.track){toast('请先搜索赛道并生成定位分析');return}
+  unlocked=Math.max(unlocked,cur+1);
+  goto(cur+1);
+}
+
+/* ================= 事件绑定与初始化 ================= */
+function init(){
+  renderQuickTracks();
+  renderStepper();
+  $('#btn-search').onclick=doSearch;
+  $('#track-input').addEventListener('keydown',function(e){if(e.key==='Enter')doSearch()});
+  $('#next-1').onclick=next;
+  $('#next-2').onclick=next;
+  $('#next-3').onclick=next;
+  $('#next-4').onclick=next;
+  $('#prev-2').onclick=function(){goto(1)};
+  $('#prev-3').onclick=function(){goto(2)};
+  $('#prev-4').onclick=function(){goto(3)};
+  $('#prev-5').onclick=function(){goto(4)};
+  $('#btn-regen2').onclick=regenS2;
+  $('#btn-generate3').onclick=function(){
+    if(!state.track){toast('请先完成账号定位');return}
+    renderS3Result();toast('脚本与文案已生成');
+    setTimeout(function(){var r=$('#s3-result');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})},80);
+  };
+  $('#s3-usertext').addEventListener('input',function(){
+    $('#s3-wordcount').textContent=this.value.length+' 字';
+  });
+  $('#s3-file').onchange=function(){
+    var f=this.files[0];if(!f)return;
+    if(!/\.(txt|md)$/i.test(f.name)){toast('仅支持 .txt / .md 文件');return}
+    var rd=new FileReader();
+    rd.onload=function(){$('#s3-usertext').value=String(rd.result);$('#s3-wordcount').textContent=$('#s3-usertext').value.length+' 字';$('#s3-fileinfo').textContent='已导入：'+f.name};
+    rd.readAsText(f,'utf-8');
+  };
+  renderPlatGrid();
+  recs=DEFAULT_RECS.map(function(r){return Object.assign({},r)});
+  renderRecs();
+  $('#s5-comments').value=DEFAULT_COMMENTS;
+  $('#btn-addrec').onclick=function(){
+    recs.push({name:'',link:'',v:0,like:0,cm:0,share:0,fav:0,fans:0});
+    renderRecs();toast('已添加一条，请填写数据');
+  };
+  $('#btn-generate5').onclick=buildReport;
+  $('#btn-restart').onclick=function(){
+    state.sel={topics:[],titles:[],views:[]};state.s2=null;state.s3=null;state.s5=null;
+    unlocked=2;goto(2);toast('已开启新一轮，赛道信息保留');
+  };
+  $$('.st-item').forEach(function(el){
+    el.onclick=function(){goto(Number(el.getAttribute('data-step')))};
+  });
+}
+init();
+</script>
+</body>
+</html>
